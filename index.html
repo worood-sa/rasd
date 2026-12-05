@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>رَصد — مرصد عالمي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: هادئ ودقيق، غرفة عمليات ليلية
+   IDEA: شاشة رادار في غرفة مراقبة: الأرض كأنها تحت عدسة ترصد
+   PICTURE: كرة أرضية كبيرة تملأ الشاشة، يابسة داكنة بحواف سماوية، نبضات حمراء للنزاعات
+   COLOUR: ليل عميق #050914، يابسة #16213a، سماوي #5fe1ff، أحمر إنذار #ff4d5e، ذهبي للمضائق #ffc65c
+   TYPE: IBM Plex Sans Arabic؛ LAYOUT: الكرة كامل الشاشة، رأس فوق، شريط تنقل تحت، لوحة منزلقة */
+:root{color-scheme:dark;--bg:#050914;--ink:#e8eefc;--mute:#8d9bbd;--land:#16213a;--edge:#5fe1ff;--red:#ff4d5e;--gold:#ffc65c;--quake:#ff9a3c;--panel:rgba(10,16,34,.92);--line:rgba(120,150,220,.22)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#map:active{cursor:grabbing}
+.top{position:fixed;top:0;inset-inline:0;padding:max(14px,env(safe-area-inset-top)) 18px 10px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none;background:linear-gradient(var(--bg),rgba(5,9,20,0))}
+.brand{display:flex;gap:12px;align-items:center}
+.brand svg{width:46px;height:46px;flex:none}
+.brand b{display:block;font-size:30px;line-height:1.05;font-weight:700;color:var(--edge)}
+.brand small{display:block;color:var(--mute);font-size:13px}
+.live{pointer-events:auto;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);padding:7px 12px;border-radius:999px;font-size:13px;white-space:nowrap}
+.live i{width:9px;height:9px;border-radius:50%;background:#3ff0a0;box-shadow:0 0 10px #3ff0a0;animation:bl 1.6s infinite}
+@keyframes bl{50%{opacity:.3}}
+.stats{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 70px);inset-inline:18px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 12px;font-size:13px;color:var(--mute)}
+.stat b{color:var(--ink);font-size:17px;margin-inline-end:4px}
+.zoom{position:fixed;inset-inline-end:14px;bottom:calc(110px + env(safe-area-inset-bottom));display:grid;gap:8px}
+.zoom button{width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:24px;cursor:pointer}
+</style>
+<canvas id="map" aria-label="كرة أرضية تفاعلية"></canvas>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="#5fe1ff" stroke-width="2"/><circle cx="24" cy="24" r="13" fill="none" stroke="#5fe1ff" stroke-opacity=".5"/><path d="M24 24 L24 3 A21 21 0 0 1 42 14 Z" fill="#5fe1ff" fill-opacity=".35"/><circle cx="33" cy="15" r="3" fill="#ff4d5e"/><circle cx="24" cy="24" r="2.5" fill="#5fe1ff"/></svg>
+    <div><b>رَصد</b><small>مرصد عالمي مفتوح المصادر</small></div>
+  </div>
+  <div class="live" id="liveChip"><i></i><span id="liveTxt">جارٍ التحميل…</span></div>
+</header>
+<div class="stats" id="stats"></div>
+<div class="zoom"><button id="zin" aria-label="تكبير">+</button><button id="zout" aria-label="تصغير">−</button></div>
+
+<style>
+.sheet{position:fixed;inset-inline:0;bottom:0;max-height:62vh;background:var(--panel);backdrop-filter:blur(14px);border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:14px 18px calc(96px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .35s ease;overflow:auto}
+.sheet.open{transform:none}
+.sheet h2{font-size:22px;margin:4px 0 12px}
+.grab{width:46px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 8px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row span small{display:block;color:var(--mute);font-size:13px}
+.sw{appearance:none;width:52px;height:30px;border-radius:999px;background:#2a3554;position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.sw:checked{background:var(--edge)}.sw:checked::after{inset-inline-start:25px}
+.sw:focus-visible,.nav button:focus-visible,.card:focus-visible{outline:2px solid var(--edge);outline-offset:2px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:8px;vertical-align:middle}
+.card{display:block;width:100%;text-align:start;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 0;cursor:pointer}
+.card b{font-size:17px}.card p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.lvl{float:inline-end;font-size:12px;padding:2px 10px;border-radius:999px;background:rgba(255,77,94,.15);color:var(--red)}
+.lvl.m{background:rgba(255,154,60,.15);color:var(--quake)}
+#q{width:100%;font-size:16px;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:#0b1328;outline:none}
+#q:focus{border-color:var(--edge)}
+.note{color:var(--mute);font-size:13px}
+.sheet h3{font-size:16px;margin:18px 0 4px;color:var(--edge)}
+</style>
+<section class="sheet" id="sheet" aria-live="polite"><div class="grab"></div><div id="sheetBody"></div></section>
+
+<style>
+.nav{position:fixed;bottom:0;inset-inline:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:rgba(8,13,28,.96);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.nav button{background:none;border:0;display:grid;justify-items:center;gap:2px;padding:8px 0;font-size:12px;color:var(--mute);cursor:pointer;min-height:56px}
+.nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+.nav button.on{color:var(--edge)}
+.info{position:fixed;inset-inline:14px;bottom:calc(90px + env(safe-area-inset-bottom));background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:none;max-width:520px;margin-inline:auto}
+.info.show{display:block}
+.info b{font-size:19px}.info p{margin:6px 0 0;color:#c4cfea;font-size:15px}
+.nbtn{margin-top:10px;width:100%;min-height:46px;border-radius:14px;border:1px solid rgba(255,77,94,.5);background:rgba(255,77,94,.14);color:#ffd0d5;font-weight:600;cursor:pointer}
+.news a{display:block;color:inherit;text-decoration:none;border-bottom:1px solid var(--line);padding:12px 0}.news a b{font-size:16px;font-weight:600;line-height:1.5}.news a small{display:block;color:var(--mute);font-size:13px;margin-top:3px}
+.src{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.src a{border:1px solid var(--line);border-radius:999px;padding:9px 14px;color:var(--edge);text-decoration:none;font-size:14px}
+.atxt{white-space:pre-wrap;direction:ltr;text-align:left;background:#0b1328;border:1px solid var(--line);border-inline-start:4px solid var(--red);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6;color:#dfe6f7;max-height:40vh;overflow:auto}
+.tvs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.tv{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);cursor:pointer}.tv.on{background:var(--red);border-color:var(--red);color:#fff}
+.player{position:relative;aspect-ratio:16/9;margin-top:10px;border-radius:14px;overflow:hidden;background:#000 radial-gradient(circle,#1a2440,#05070f);display:grid;place-items:center;text-align:center;color:var(--mute);font-size:14px;padding:0 16px}.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.spin{color:var(--mute);padding:16px 0}
+.info .x{position:absolute;top:8px;inset-inline-end:10px;background:none;border:0;font-size:22px;color:var(--mute);cursor:pointer;width:44px;height:44px}
+</style>
+<div class="info" id="info"><button class="x" id="infoX" aria-label="إغلاق">×</button><div id="infoBody"></div></div>
+<nav class="nav" id="nav">
+  <button data-v="layers"><svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="m2 13 10 5 10-5"/><path d="m2 17.5 10 5 10-5"/></svg>الطبقات</button>
+  <button data-v="intel"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>التقارير</button>
+  <button data-v="radar" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 18 6"/></svg>الرصد</button>
+  <button data-v="alerts"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6"/><path d="M4 17h16v3H4z"/><path d="M12 2v2M3 6l1.5 1M21 6l-1.5 1"/></svg>إنذارات</button>
+  <button data-v="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>بحث</button>
+  <button data-v="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>حول</button>
+</nav>
+
+<script>
+window.echarts={registerMap:function(n,g){window.__geo=g;}};
+</script>
+<script>
+(function(){var v=['4.9.0','4.8.0','4.1.0'],i=0;function next(){if(i>=v.length){window.__geoFail=1;window.__onGeo&&window.__onGeo();return;}var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/echarts@'+v[i++]+'/map/js/world.js';s.onload=function(){window.__geo?(window.__onGeo&&window.__onGeo()):next();};s.onerror=next;document.head.appendChild(s);}next();})();
+</script>
+<script>
+{
+// ================= البيانات =================
+const CONFLICTS=[
+ {q:'أوكرانيا',iso:'ukr',kw:['أوكراني','كييف','خاركيف','أوديسا','دونيتسك','زابوريجيا'],n:'الحرب في أوكرانيا',lat:48.6,lon:36.5,l:'مرتفع',d:'حرب واسعة بين روسيا وأوكرانيا منذ فبراير 2022، تتركز المعارك في الشرق والجنوب.'},
+ {q:'غزة',iso:'pse',kw:['غزة','رفح','خان يونس','جباليا'],n:'النزاع في غزة',lat:31.4,lon:34.4,l:'مرتفع',d:'حرب وأزمة إنسانية حادة في قطاع غزة منذ أكتوبر 2023.'},
+ {q:'السودان',iso:'sdn',kw:['السودان','الفاشر','الخرطوم','الدعم السريع','دارفور'],n:'الحرب الأهلية في السودان',lat:14.5,lon:30.5,l:'مرتفع',d:'قتال بين الجيش وقوات الدعم السريع منذ أبريل 2023، مع موجات نزوح كبيرة.'},
+ {q:'اليمن',iso:'yem',kw:['اليمن','الحوثي','صنعاء','الحديدة'],n:'اليمن',lat:15.4,lon:45.5,l:'مرتفع',d:'نزاع ممتد منذ 2014، وتأثير مباشر على الملاحة في البحر الأحمر وباب المندب.'},
+ {q:'سوريا',iso:'syr',kw:['سوريا','سوري','دمشق','حلب','حمص'],n:'سوريا',lat:35,lon:38.5,l:'متوسط',d:'مرحلة انتقالية بعد سنوات طويلة من الحرب، مع توترات أمنية في بعض المناطق.'},
+ {q:'الصومال',iso:'som',kw:['الصومال','مقديشو','حركة الشباب'],n:'الصومال',lat:4,lon:45.5,l:'متوسط',d:'مواجهات مع جماعات مسلحة وتحديات أمنية وإنسانية مستمرة.'},
+ {q:'إثيوبيا',iso:'eth',kw:['إثيوبيا','أمهرة','تيغراي'],n:'إثيوبيا',lat:11.5,lon:38.5,l:'متوسط',d:'توترات ونزاعات مسلحة في عدد من الأقاليم.'},
+ {q:'الكونغو',iso:'cod',kw:['الكونغو','غوما','إم 23'],n:'شرق الكونغو الديمقراطية',lat:-1.6,lon:29.2,l:'مرتفع',d:'نزاع بين الجيش وجماعات مسلحة في إقليمي كيفو، وأزمة نزوح واسعة.'},
+ {q:'(مالي OR "بوركينا فاسو" OR النيجر)',iso:'mli',kw:['مالي','بوركينا','النيجر'],n:'منطقة الساحل',lat:15,lon:-1,l:'مرتفع',d:'عدم استقرار وهجمات مسلحة في مالي وبوركينا فاسو والنيجر.'},
+ {q:'ميانمار',iso:'mmr',kw:['ميانمار'],n:'ميانمار',lat:21,lon:96,l:'مرتفع',d:'نزاع داخلي واسع منذ انقلاب 2021.'},
+ {q:'هايتي',iso:'hti',kw:['هايتي','بورت أو برنس'],n:'هايتي',lat:18.6,lon:-72.3,l:'متوسط',d:'سيطرة عصابات مسلحة على مناطق واسعة وأزمة إنسانية.'}
+];
+const CHOKE=[
+ {n:'مضيق هرمز',lat:26.6,lon:56.4,d:'يمر منه قرابة خُمس النفط المنقول عالميًا.'},
+ {n:'باب المندب',lat:12.6,lon:43.4,d:'بوابة البحر الأحمر الجنوبية بين اليمن وجيبوتي.'},
+ {n:'قناة السويس',lat:30.5,lon:32.35,d:'أقصر طريق بحري بين آسيا وأوروبا.'},
+ {n:'مضيق ملقا',lat:2.5,lon:101.4,d:'من أكثر الممرات ازدحامًا، يربط المحيط الهندي ببحر الصين الجنوبي.'},
+ {n:'قناة بنما',lat:9.1,lon:-79.7,d:'تختصر الرحلة بين الأطلسي والهادئ.'},
+ {n:'مضيق جبل طارق',lat:35.95,lon:-5.6,d:'مدخل البحر المتوسط من الأطلسي.'},
+ {n:'مضيق البوسفور',lat:41.1,lon:29.05,d:'المنفذ الوحيد للبحر الأسود.'}
+];
+const ROUTES=[
+ {n:'آسيا ← أوروبا عبر السويس',p:[[31.2,122],[22,115],[10,109],[1.3,104],[3,100],[6,94],[5.8,80.5],[12,60],[12.6,43.4],[20,38.5],[27.5,34],[30.5,32.35],[32,30],[35,15],[36,-5.6],[43.5,-10],[48.5,-5.5],[51,1.5],[51.9,4]]},
+ {n:'نفط الخليج ← شرق آسيا',p:[[26.6,50.4],[26.6,56.4],[23,61],[10,75],[5.8,80.5],[6,94],[3,100],[1.3,104],[10,112],[22,118],[33,128],[35,139]]},
+ {n:'عبر المحيط الهادئ',p:[[31.2,122],[33,135],[38,155],[42,180],[40,-150],[35,-130],[33.7,-118.3]]},
+ {n:'عبر المحيط الأطلسي',p:[[51.9,4],[51,1.5],[49.5,-6],[47,-30],[42,-55],[40.5,-73.9]]},
+ {n:'الأطلسي ← الهادئ عبر بنما',p:[[40.5,-73.9],[30,-74],[20.2,-73.6],[14,-76],[9.4,-79.9],[7,-80],[10,-90],[16,-103],[23,-111],[33.7,-118.3]]},
+ {n:'طريق رأس الرجاء الصالح',p:[[5.8,80.5],[-10,65],[-28,40],[-35,20],[-30,8],[-10,0],[10,-20],[28,-17],[36,-10],[43.5,-10],[48.5,-5.5],[51.9,4]]}
+];
+const PLACES=[['السعودية',24,45],['مصر',26.8,30.8],['الإمارات',24,54],['الكويت',29.3,47.6],['قطر',25.3,51.2],['البحرين',26,50.5],['عُمان',21,57],['اليمن',15.5,47.5],['العراق',33,44],['الأردن',31,36],['سوريا',35,38],['لبنان',33.9,35.9],['فلسطين',31.9,35.2],['تركيا',39,35],['إيران',32,53],['باكستان',30,70],['الهند',21,78],['الصين',35,103],['اليابان',36,138],['كوريا الجنوبية',36.5,128],['روسيا',60,90],['أوكرانيا',49,32],['ألمانيا',51,10],['فرنسا',46.5,2.5],['بريطانيا',54,-2],['إسبانيا',40,-4],['إيطاليا',42.8,12.5],['أمريكا',39,-98],['كندا',56,-106],['المكسيك',23,-102],['البرازيل',-10,-52],['الأرجنتين',-34,-64],['جنوب أفريقيا',-29,24],['نيجيريا',9,8],['إثيوبيا',9,39.5],['السودان',15.5,30.5],['المغرب',32,-6],['الجزائر',28,2.6],['تونس',34,9.5],['ليبيا',27,17],['أستراليا',-25,134],['إندونيسيا',-2,118]];
+const SAMPLE_Q=[[37.5,141.5,5.1,'قرب ساحل هونشو، اليابان'],[-6.2,105.2,4.8,'جنوب سومطرة، إندونيسيا'],[-30.5,-71.6,5.4,'ساحل وسط تشيلي'],[51.8,-171,4.6,'جزر ألوشيان، ألاسكا'],[36.1,-120.6,3.2,'وسط كاليفورنيا'],[16.2,-98.1,4.9,'أواكساكا، المكسيك'],[38.4,37.6,4.2,'شرق تركيا'],[28.1,57.2,4.5,'جنوب إيران'],[-5.3,145.1,5.6,'بابوا غينيا الجديدة'],[7.1,126.6,5.0,'مينداناو، الفلبين'],[-20.4,-174.9,5.3,'تونغا'],[38.1,22.1,3.9,'اليونان'],[-15.4,-75.1,4.7,'جنوب بيرو'],[-41.3,174.2,4.4,'نيوزيلندا'],[36.5,70.6,4.3,'هندوكوش، أفغانستان']].map(a=>({lat:a[0],lon:a[1],m:a[2],n:a[3],t:null}));
+
+// ================= الحالة =================
+const SAMPLE_A=[
+ {src:'مثال',lv:3,type:'إنذار تسونامي',place:'ساحل المحيط الهادئ',lat:-33,lon:-72,t:null,txt:'TSUNAMI WARNING: A tsunami has been generated. Move immediately to high ground or inland. Stay away from the coast until officials say it is safe.'},
+ {src:'مثال',lv:3,type:'إنذار إعصار قمعي',place:'وسط الولايات المتحدة',lat:36,lon:-97,t:null,txt:'TORNADO WARNING. At this time, a tornado was located near the area moving east at 30 mph. TAKE COVER NOW! Move to a basement or an interior room on the lowest floor of a sturdy building.'},
+ {src:'مثال',lv:2,type:'إعصار مداري',place:'غرب المحيط الهادئ',lat:15,lon:128,t:null,txt:'Tropical cyclone with sustained winds up to 150 km/h expected to reach populated areas. Orange alert: moderate humanitarian impact possible.'},
+ {src:'مثال',lv:2,type:'فيضان',place:'جنوب آسيا',lat:24,lon:89,t:null,txt:'Flood alert: heavy rainfall has caused rivers to overflow. Residents of low-lying areas should prepare to evacuate.'},
+ {src:'مثال',lv:1,type:'بركان',place:'إندونيسيا',lat:-7.5,lon:110.4,t:null,txt:'Volcanic activity increased. Avoid the area within 5 km of the crater. Ash fall possible in nearby villages.'}];
+const S={lon:-40,lat:22,z:1,auto:true,layers:{conf:true,quake:true,route:true,choke:true,alert:true},quakes:SAMPLE_Q,live:false,fly:null,alerts:SAMPLE_A,aLive:false};
+try{const s=JSON.parse(localStorage.getItem('rasd')||'null');if(s){Object.assign(S.layers,s.layers);S.auto=s.auto!==false;}}catch(e){}
+const save=()=>{try{localStorage.setItem('rasd',JSON.stringify({layers:S.layers,auto:S.auto}))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+// ================= اليابسة =================
+let LAND=[];
+function decodeRing(str,off,sc){const r=[];let px=off[0],py=off[1];for(let i=0;i<str.length;i+=2){let x=str.charCodeAt(i)-64,y=str.charCodeAt(i+1)-64;x=(x>>1)^(-(x&1));y=(y>>1)^(-(y&1));x+=px;y+=py;px=x;py=y;r.push([x/sc,y/sc]);}return r;}
+function loadLand(){
+  const g=window.__geo;if(!g||!g.features)return;
+  const sc=g.UTF8Scale||1024,enc=!!g.UTF8Encoding;
+  g.features.forEach(f=>{const G=f.geometry;if(!G)return;
+    const polys=G.type==='Polygon'?[G.coordinates]:G.coordinates;
+    polys.forEach((poly,pi)=>poly.forEach((ring,ri)=>{
+      let pts=ring;
+      if(enc){const off=G.type==='Polygon'?G.encodeOffsets[ri]:G.encodeOffsets[pi][ri];pts=decodeRing(ring,off,sc);}
+      const a=new Float32Array(pts.length*2);pts.forEach((p,i)=>{a[2*i]=p[0]*Math.PI/180;a[2*i+1]=p[1]*Math.PI/180;});LAND.push(a);
+    }));});
+}
+window.__onGeo=()=>{if(!LAND.length)loadLand();};loadLand();
+
+// ================= الإسقاط =================
+const cv=$('map'),cx=cv.getContext('2d');let W=0,H=0,DPR=1,R=0,CX=0,CY=0;
+function size(){DPR=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);}
+const rad=Math.PI/180;
+let sl0,cl0,sp0,cp0;
+function setRot(){const l=S.lon*rad,p=S.lat*rad;sl0=Math.sin(l);cl0=Math.cos(l);sp0=Math.sin(p);cp0=Math.cos(p);}
+function proj(lam,phi,out){const cp=Math.cos(phi),sp=Math.sin(phi),dl=lam-S.lon*rad,cd=Math.cos(dl);
+  let x=cp*Math.sin(dl),y=cp0*sp-sp0*cp*cd;const v=sp0*sp+cp0*cp*cd;
+  if(v<0){const L=Math.hypot(x,y)||1;x/=L;y/=L;}
+  out[0]=CX+x*R;out[1]=CY-y*R;return v;}
+const P=[0,0];
+
+// مسارات الدوائر العظمى
+function slerp(a,b,t){const [la1,lo1]=[a[0]*rad,a[1]*rad],[la2,lo2]=[b[0]*rad,b[1]*rad];
+  const A=[Math.cos(la1)*Math.cos(lo1),Math.cos(la1)*Math.sin(lo1),Math.sin(la1)],B=[Math.cos(la2)*Math.cos(lo2),Math.cos(la2)*Math.sin(lo2),Math.sin(la2)];
+  const d=Math.acos(Math.min(1,A[0]*B[0]+A[1]*B[1]+A[2]*B[2]))||1e-6,s1=Math.sin((1-t)*d)/Math.sin(d),s2=Math.sin(t*d)/Math.sin(d);
+  const X=A[0]*s1+B[0]*s2,Y=A[1]*s1+B[1]*s2,Z=A[2]*s1+B[2]*s2;return [Math.atan2(Y,X),Math.atan2(Z,Math.hypot(X,Y))];}
+ROUTES.forEach(r=>{const pts=[];for(let i=0;i<r.p.length-1;i++)for(let k=0;k<12;k++)pts.push(slerp(r.p[i],r.p[i+1],k/12));const L=r.p[r.p.length-1];pts.push([L[1]*rad,L[0]*rad]);r.pts=pts;});
+
+// ================= الرسم =================
+const ACOL={1:'rgba(255,214,92,1)',2:'rgba(255,150,40,1)',3:'rgba(255,60,90,1)'},ALV={1:'تنبيه',2:'تحذير',3:'خطر شديد'};
+const t0=performance.now();let hits=[];
+function draw(now){
+  const t=Math.max(0,(now-t0)/1000);
+  if(S.fly){const f=S.fly,k=Math.min(1,(now-f.s)/1100),e=1-Math.pow(1-k,3);let dl=((f.lon-f.lon0+540)%360)-180;S.lon=f.lon0+dl*e;S.lat=f.lat0+(f.lat-f.lat0)*e;S.z=f.z0+(f.z-f.z0)*e;if(k>=1)S.fly=null;}
+  else if(S.auto&&!drag)S.lon-=0.05;
+  S.lon=((S.lon+540)%360)-180;setRot();
+  R=Math.min(W,H)*0.42*S.z;CX=W/2;const tgt=sheet.classList.contains('open')?H*0.3:H*0.5;S.cy=S.cy==null?tgt:S.cy+(tgt-S.cy)*0.12;CY=S.cy;
+  cx.clearRect(0,0,W,H);
+  // خلفية ونجوم
+  for(let i=0;i<90;i++){const sy=(i*57.7)%H;cx.fillStyle=`rgba(255,255,255,${0.15+0.15*Math.sin(t+i)})`;cx.fillRect((i*131)%W,sy,1.5,1.5);}
+  // الغلاف الجوي
+  let g=cx.createRadialGradient(CX,CY,R*0.9,CX,CY,R*1.25);g.addColorStop(0,'rgba(95,225,255,0.28)');g.addColorStop(1,'rgba(95,225,255,0)');cx.fillStyle=g;cx.beginPath();cx.arc(CX,CY,R*1.25,0,7);cx.fill();
+  g=cx.createRadialGradient(CX-R*.35,CY-R*.35,R*.1,CX,CY,R);g.addColorStop(0,'#0f2347');g.addColorStop(1,'#060d1f');cx.fillStyle=g;cx.beginPath();cx.arc(CX,CY,R,0,7);cx.fill();
+  // خطوط الطول والعرض
+  cx.strokeStyle='rgba(95,225,255,0.07)';cx.lineWidth=1;
+  for(let lo=-180;lo<180;lo+=20){cx.beginPath();let pen=false;for(let la=-90;la<=90;la+=4){const v=proj(lo*rad,la*rad,P);if(v>0){pen?cx.lineTo(P[0],P[1]):cx.moveTo(P[0],P[1]);pen=true;}else pen=false;}cx.stroke();}
+  for(let la=-60;la<=60;la+=20){cx.beginPath();let pen=false;for(let lo=-180;lo<=180;lo+=4){const v=proj(lo*rad,la*rad,P);if(v>0){pen?cx.lineTo(P[0],P[1]):cx.moveTo(P[0],P[1]);pen=true;}else pen=false;}cx.stroke();}
+  // اليابسة
+  cx.fillStyle='#16213a';cx.strokeStyle='rgba(95,225,255,0.35)';cx.lineWidth=0.8;
+  for(const a of LAND){let any=false;cx.beginPath();for(let i=0;i<a.length;i+=2){const v=proj(a[i],a[i+1],P);if(v>0)any=true;i?cx.lineTo(P[0],P[1]):cx.moveTo(P[0],P[1]);}if(any){cx.closePath();cx.fill();cx.stroke();}}
+  hits=[];
+  // الممرات البحرية
+  if(S.layers.route){cx.lineWidth=1.6;ROUTES.forEach((r,ri)=>{cx.strokeStyle='rgba(95,170,255,0.55)';cx.beginPath();let pen=false;r.pts.forEach(p=>{const v=proj(p[0],p[1],P);if(v>0){pen?cx.lineTo(P[0],P[1]):cx.moveTo(P[0],P[1]);pen=true;}else pen=false;});cx.stroke();
+    for(let s=0;s<3;s++){const f=((t*0.025+s/3+ri*0.17)%1)*(r.pts.length-1),i=Math.floor(f),p=r.pts[i];const v=proj(p[0],p[1],P);if(v>0){cx.fillStyle='#bfe9ff';cx.beginPath();cx.arc(P[0],P[1],2.6,0,7);cx.fill();}}});}
+  // الزلازل
+  if(S.layers.quake)S.quakes.forEach((q,i)=>{const v=proj(q.lon*rad,q.lat*rad,P);if(v<=0)return;const r=Math.max(3,(q.m-2)*3.2);
+    const ph=(t*0.8+i*0.37)%1;cx.strokeStyle=`rgba(255,154,60,${0.7*(1-ph)})`;cx.lineWidth=2;cx.beginPath();cx.arc(P[0],P[1],r+ph*r*2.2,0,7);cx.stroke();
+    cx.fillStyle='rgba(255,154,60,0.9)';cx.beginPath();cx.arc(P[0],P[1],r,0,7);cx.fill();hits.push({x:P[0],y:P[1],k:'q',o:q});});
+  // المضائق
+  if(S.layers.choke)CHOKE.forEach(c=>{const v=proj(c.lon*rad,c.lat*rad,P);if(v<=0)return;cx.save();cx.translate(P[0],P[1]);cx.rotate(Math.PI/4);cx.fillStyle='#ffc65c';cx.fillRect(-6,-6,12,12);cx.restore();hits.push({x:P[0],y:P[1],k:'c',o:c});});
+  // النزاعات
+  if(S.layers.conf)CONFLICTS.forEach((c,i)=>{const v=proj(c.lon*rad,c.lat*rad,P);if(v<=0.05)return;const x=P[0],y=P[1];
+    const ph=(t*0.6+i*0.21)%1;g=cx.createRadialGradient(x,y,0,x,y,40);g.addColorStop(0,'rgba(255,77,94,0.45)');g.addColorStop(1,'rgba(255,77,94,0)');cx.fillStyle=g;cx.beginPath();cx.arc(x,y,40,0,7);cx.fill();
+    cx.strokeStyle=`rgba(255,77,94,${1-ph})`;cx.lineWidth=2;cx.beginPath();cx.arc(x,y,8+ph*26,0,7);cx.stroke();
+    cx.fillStyle='#ff4d5e';cx.beginPath();cx.moveTo(x,y-11);cx.lineTo(x+10,y+7);cx.lineTo(x-10,y+7);cx.closePath();cx.fill();cx.fillStyle='#fff';cx.fillRect(x-1,y-4,2,6);
+    if(R>170||S.z>1.3){cx.font='600 13px "IBM Plex Sans Arabic",sans-serif';cx.textAlign='center';cx.direction='rtl';cx.lineWidth=4;cx.strokeStyle='rgba(5,9,20,.85)';cx.strokeText(c.n,x,y+24);cx.fillStyle='#ffd0d5';cx.fillText(c.n,x,y+24);}
+    hits.push({x,y,k:'w',o:c});});
+  if(S.layers.alert)S.alerts.forEach((a,i)=>{const v=proj(a.lon*rad,a.lat*rad,P);if(v<=0)return;const x=P[0],y=P[1],col=ACOL[a.lv];
+    for(let k=0;k<2;k++){const ph=((t*0.9+i*0.3+k*0.5)%1);cx.strokeStyle=col.replace('1)',`${0.8*(1-ph)})`);cx.lineWidth=2;cx.beginPath();cx.arc(x,y,9+ph*30,0,7);cx.stroke();}
+    cx.fillStyle=col;cx.beginPath();cx.arc(x,y,9,0,7);cx.fill();cx.fillStyle='#0b1022';cx.font='bold 12px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(a.war?'⚔':'!',x,y+1);cx.textBaseline='alphabetic';
+    hits.push({x,y,k:'a',o:a});});
+  if(!LAND.length&&window.__geoFail){cx.fillStyle='#8d9bbd';cx.font='14px "IBM Plex Sans Arabic"';cx.textAlign='center';cx.fillText('تعذّر تحميل خريطة اليابسة، البيانات معروضة بدونها',CX,CY+R+30);}
+  requestAnimationFrame(draw);
+}
+
+// ================= التفاعل =================
+let drag=false,moved=0,ptrs=new Map(),last=null,pinch=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);drag=true;moved=0;last=[e.clientX,e.clientY];S.fly=null;if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);}});
+cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomBy(d/pinch);pinch=d;moved+=10;return;}
+  const dx=e.clientX-last[0],dy=e.clientY-last[1];last=[e.clientX,e.clientY];moved+=Math.abs(dx)+Math.abs(dy);
+  const k=57/R;S.lon-=dx*k;S.lat=Math.max(-80,Math.min(80,S.lat+dy*k));});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=0;if(ptrs.size===0){drag=false;if(moved<6)pick(e);}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY<0?1.12:1/1.12);},{passive:false});
+function zoomBy(f){S.z=Math.max(0.7,Math.min(5,S.z*f));}
+$('zin').onclick=()=>zoomBy(1.3);$('zout').onclick=()=>zoomBy(1/1.3);
+function flyTo(lat,lon,z=2.2){S.fly={lat,lon,z,lat0:S.lat,lon0:S.lon,z0:S.z,s:performance.now()};S.auto=false;}
+function pick(e){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=30;
+  hits.forEach(h=>{const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;best=h;}});if(best)show(best.k,best.o);else $('info').classList.remove('show');}
+function fmtT(ms){if(!ms)return '';const m=Math.round((Date.now()-ms)/60000);return m<60?`قبل ${m} دقيقة`:`قبل ${Math.round(m/60)} ساعة`;}
+function show(k,o){let h='';
+  if(k==='w')h=`<span class="lvl">${esc(o.l)}</span><b>⚠ ${esc(o.n)}</b><p>${esc(o.d)}</p><button class="nbtn" data-news="${CONFLICTS.indexOf(o)}">📺 بث مباشر وأخبار</button>`;
+  else if(k==='c')h=`<b>◆ ${esc(o.n)}</b><p>${esc(o.d)}</p>`;
+  else if(k==='a')h=`<span class="lvl" style="color:${ACOL[o.lv]}">${ALV[o.lv]}</span><b>${o.war?'⚔️':'🚨'} ${esc(o.type)}</b><p>${esc(o.place)}${o.t?' · '+esc(fmtT(o.t)):''}</p><button class="nbtn" data-alert="${S.alerts.indexOf(o)}">${o.war?'شوف الأخبار':'اقرأ نص الإنذار'}</button>`;
+  else h=`<span class="lvl m">قوة ${esc(o.m.toFixed(1))}</span><b>زلزال</b><p>${esc(o.n)}${o.t?' · '+esc(fmtT(o.t)):''}</p>`;
+  $('infoBody').innerHTML=h;$('info').classList.add('show');}
+$('infoX').onclick=()=>$('info').classList.remove('show');
+
+// ================= اللوحات =================
+const V={
+ layers:()=>`<h2>الطبقات</h2>${[['conf','مناطق النزاع','#ff4d5e',CONFLICTS.length+' منطقة'],['quake','الزلازل','#ff9a3c',S.live?'بيانات مباشرة من USGS':'بيانات توضيحية'],['route','الممرات البحرية','#5faaff',ROUTES.length+' مسارات رئيسية'],['choke','المضائق الحيوية','#ffc65c',CHOKE.length+' مضائق'],['alert','الإنذارات','#ff3c5a',S.aLive?'إنذارات رسمية مباشرة':'أمثلة توضيحية']].map(([k,n,c,s])=>`<label class="row"><span><i class="dot" style="background:${c}"></i>${n}<small>${s}</small></span><input type="checkbox" class="sw" data-l="${k}" ${S.layers[k]?'checked':''}></label>`).join('')}<label class="row"><span>تدوير تلقائي<small>تدور الكرة ببطء</small></span><input type="checkbox" class="sw" id="autoSw" ${S.auto?'checked':''}></label>`,
+ intel:()=>`<h2>التقارير</h2><h3>مناطق النزاع</h3>${CONFLICTS.map((c,i)=>`<button class="card" data-c="${i}"><span class="lvl">${esc(c.l)}</span><b>${esc(c.n)}</b><p>${esc(c.d)}</p></button><button class="nbtn" style="margin:-2px 0 10px" data-news="${i}">📺 بث وأخبار ${esc(c.n)}</button>`).join('')}<h3>أقوى الزلازل ${S.live?'اليوم':'(عينة)'}</h3>${[...S.quakes].sort((a,b)=>b.m-a.m).slice(0,8).map(q=>`<button class="card" data-q="${S.quakes.indexOf(q)}"><span class="lvl m">${esc(q.m.toFixed(1))}</span><b>${esc(q.n)}</b>${q.t?`<p>${esc(fmtT(q.t))}</p>`:''}</button>`).join('')}<h3>المضائق الحيوية</h3>${CHOKE.map((c,i)=>`<button class="card" data-k="${i}"><b>${esc(c.n)}</b><p>${esc(c.d)}</p></button>`).join('')}`,
+ alerts:()=>`<h2>🚨 إنذارات العالم</h2>${S.alerts.some(a=>a.war)?'':'<p class="note">⚔️ تنبيهات الحروب تُبنى من الأخبار المباشرة عن الغارات والقصف في مناطق النزاع، وتظهر لما يكون الموقع مرفوع على الإنترنت.</p>'}<p class="note">${S.aLive?'إنذارات رسمية نشطة الآن، مرتّبة من الأخطر.':'داخل المعاينة تظهر <b>أمثلة توضيحية</b> لشكل الإنذارات، وليست أحداثًا حقيقية. الإنذارات الحقيقية تظهر لما يكون الموقع مرفوع على الإنترنت.'}</p>${[...S.alerts].sort((a,b)=>b.lv-a.lv||(b.t||0)-(a.t||0)).slice(0,60).map(a=>`<button class="card" data-alert="${S.alerts.indexOf(a)}"><span class="lvl" style="color:${ACOL[a.lv]};background:rgba(255,255,255,.06)">${ALV[a.lv]}</span><b>${a.war?'⚔️ ':''}${esc(a.type)}</b><p>${esc(a.place)} · ${esc(a.src)}${a.t?' · '+esc(fmtT(a.t)):''}</p></button>`).join('')||'<p class="note">ما فيه إنذارات نشطة الحين 👍</p>'}`,
+ search:()=>`<h2>بحث</h2><input id="q" type="search" placeholder="اكتب دولة أو منطقة… مثل: السعودية" autocomplete="off"><div id="res"></div>`,
+ about:()=>`<h2>عن رَصد</h2><p>مرصد عالمي تفاعلي يعرض على كرة أرضية أبرز مناطق النزاع، والزلازل، والممرات البحرية والمضائق التي يمر منها جزء كبير من تجارة العالم.</p><h3>مصادر البيانات</h3><p class="note">الزلازل: هيئة المسح الجيولوجي الأمريكية USGS (مباشرة عند استضافة الموقع على الإنترنت، وتوضيحية داخل هذه المعاينة).<br>تنبيهات الحروب: مبنية على أخبار الغارات والقصف المنشورة بالعربي عبر GDELT، تتحدث كل 10 دقائق، وليست إنذارات رسمية.<br>الإنذارات: نظام التنبيه العالمي للكوارث GDACS والأرصاد الأمريكية NWS (مباشرة عند استضافة الموقع).<br>البث المباشر: قنوات الجزيرة والعربية وسكاي نيوز عربية وBBC عربي على يوتيوب.<br>الأخبار: مشروع GDELT العالمي (أخبار عربية مباشرة عند استضافة الموقع على الإنترنت).<br>مناطق النزاع والممرات: قائمة مختارة يدويًا للتوضيح، محدّثة حتى ديسمبر 2026، وليست تغطية لحظية.</p><h3>كيف تستخدمه</h3><p class="note">اسحب لتدوير الكرة، وكبّر بإصبعين أو بالأزرار، واضغط على أي علامة لعرض تفاصيلها.</p><p class="note">مشروع تعليمي من تطوير ورود عواض.</p>`
+};
+const sheet=$('sheet'),body=$('sheetBody');let cur='radar';
+function open(v){cur=v;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(v==='radar'){sheet.classList.remove('open');return;}body.innerHTML=V[v]();sheet.classList.add('open');sheet.scrollTop=0;if(v==='search'){const q=$('q');setTimeout(()=>q.focus(),300);q.oninput=()=>renderRes(q.value.trim());renderRes('');}}
+function renderRes(s){const all=[...PLACES.map(p=>({n:p[0],lat:p[1],lon:p[2],t:'دولة'})),...CONFLICTS.map(c=>({n:c.n,lat:c.lat,lon:c.lon,t:'نزاع'})),...CHOKE.map(c=>({n:c.n,lat:c.lat,lon:c.lon,t:'مضيق'}))];
+  const r=s?all.filter(p=>p.n.includes(s)):all.slice(0,8);
+  $('res').innerHTML=r.length?r.slice(0,20).map((p,i)=>`<button class="card" data-lat="${p.lat}" data-lon="${p.lon}"><b>${esc(p.n)}</b><p>${esc(p.t)}</p></button>`).join(''):`<p class="note">ما لقينا نتيجة، جرّب اسم دولة ثاني.</p>`;}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(cur===b.dataset.v&&b.dataset.v!=='radar'?'radar':b.dataset.v);});
+body.addEventListener('change',e=>{const el=e.target;if(el.dataset.l){S.layers[el.dataset.l]=el.checked;save();}if(el.id==='autoSw'){S.auto=el.checked;save();}});
+body.addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;let o,k;
+  if(b.dataset.c){o=CONFLICTS[+b.dataset.c];k='w';}else if(b.dataset.q){o=S.quakes[+b.dataset.q];k='q';}else if(b.dataset.k){o=CHOKE[+b.dataset.k];k='c';}
+  if(o){flyTo(o.lat,o.lon);open('radar');show(k,o);}else if(b.dataset.lat){flyTo(+b.dataset.lat,+b.dataset.lon,2);open('radar');}});
+
+
+function newsLinks(c){const q=c.q.replace(/[()"]/g,'').replace(/ OR /g,' ');return `<div class="src"><a href="https://news.google.com/search?q=${encodeURIComponent(q)}&hl=ar&gl=SA&ceid=SA:ar" target="_blank" rel="noopener">أخبار جوجل</a><a href="https://reliefweb.int/country/${c.iso}" target="_blank" rel="noopener">تقارير الأمم المتحدة الإنسانية</a></div>`;}
+function ago(s){const m=/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)/.exec(s||'');if(!m)return '';const t=Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]);const mn=Math.round((Date.now()-t)/60000);return mn<60?`قبل ${mn} دقيقة`:mn<1440?`قبل ${Math.round(mn/60)} ساعة`:`قبل ${Math.round(mn/1440)} يوم`;}
+const TV=[['الجزيرة','UCfiwzLy-8yKzIbsmZTzxDgw'],['العربية','UCahpxixMCwoANAftn6IxkTg'],['سكاي نيوز عربية','UCIJXOvggjKtCagMfxvcCzAA'],['BBC عربي','UCelk6aHijZq-GJBBB9YpReA']];
+function liveBox(c){const q=encodeURIComponent('بث مباشر '+c.q.replace(/[()"]/g,'').replace(/ OR /g,' '));
+  return `<h3>📺 بث مباشر</h3><div class="tvs">${TV.map((t,k)=>`<button class="tv" data-tv="${k}">${t[0]}</button>`).join('')}</div><div class="player" id="player"><p>اختاري قناة لتشغيل بثها المباشر هنا</p></div>
+  <div class="src"><a href="https://www.youtube.com/results?search_query=${q}&sp=EgJAAQ%253D%253D" target="_blank" rel="noopener">🔴 بثوث مباشرة عن ${esc(c.n)} على يوتيوب</a></div>
+  <p class="note">القنوات تغطي كل الأحداث، والرابط الأحمر يجيب لك البثوث المباشرة عن هذي الأزمة بالذات.</p>`;}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tv]');if(!b)return;const t=TV[+b.dataset.tv];document.querySelectorAll('.tv').forEach(x=>x.classList.toggle('on',x===b));
+  $('player').innerHTML=`<iframe src="https://www.youtube.com/embed/live_stream?channel=${t[1]}&autoplay=1&mute=1&playsinline=1" title="بث ${esc(t[0])} المباشر" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  $('playerNote')||$('player').insertAdjacentHTML('afterend',`<p class="note" id="playerNote">ما اشتغل البث؟ <a href="https://www.youtube.com/channel/${t[1]}/live" target="_blank" rel="noopener" style="color:var(--edge)">افتحيه على يوتيوب</a>. (داخل المعاينة البث ما يشتغل، يشتغل بعد رفع الموقع.)</p>`);
+  const n=$('playerNote');if(n)n.querySelector('a').href=`https://www.youtube.com/channel/${t[1]}/live`;});
+function openNews(i,live){const c=CONFLICTS[i];cur='news';document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('on'));
+  body.innerHTML=`<h2>${esc(c.n)}: مباشر</h2><p class="note">بث مباشر وآخر ما نُشر بالعربي عن هذه الأزمة خلال الأيام الثلاثة الماضية.</p>${liveBox(c)}<h3>📰 آخر الأخبار</h3><div class="news" id="newsList"><div class="spin">جارٍ جلب الأخبار…</div></div><h3>تابع من مصادر أخرى</h3>${newsLinks(c)}`;
+  sheet.classList.add('open');sheet.scrollTop=0;$('info').classList.remove('show');flyTo(c.lat,c.lon,2);
+  const url='https://api.gdeltproject.org/api/v2/doc/doc?query='+encodeURIComponent(c.q+' sourcelang:arabic')+'&mode=artlist&maxrecords=20&sort=datedesc&timespan=3d&format=json';
+  fetch(url).then(r=>r.json()).then(j=>{const a=(j.articles||[]).filter(x=>/^https?:\/\//.test(x.url));const seen=new Set();
+    const list=a.filter(x=>{const k=x.title;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,15);
+    const el=$('newsList');if(!el)return;
+    el.innerHTML=list.length?list.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.title)}</b><small>${esc(x.domain||'')} · ${esc(ago(x.seendate))}</small></a>`).join(''):'<p class="note">ما فيه أخبار جديدة الحين، جرّبي المصادر تحت.</p>';
+  }).catch(()=>{const el=$('newsList');if(el)el.innerHTML='<p class="note">الأخبار المباشرة تشتغل لما يكون الموقع مرفوع على الإنترنت (مثل GitHub Pages). داخل هذي المعاينة افتحي المصادر تحت لآخر الأخبار.</p>';});}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-news]');if(b)openNews(+b.dataset.news);});
+function openAlert(i){const a=S.alerts[i];if(!a)return;cur='alertd';document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==='alerts'));
+  const tr='https://translate.google.com/?sl=auto&tl=ar&op=translate&text='+encodeURIComponent(a.txt.slice(0,1800));
+  if(a.war){body.innerHTML=`<h2>⚔️ ${esc(a.type)}: ${esc(a.place)}</h2><p><span class="lvl" style="color:${ACOL[a.lv]};float:none">${ALV[a.lv]}</span> ${a.items.length} خبر عن غارات أو قصف أو اشتباكات خلال آخر 6 ساعات</p><p class="note">هذا التنبيه مبني على الأخبار المنشورة، وليس إنذارًا رسميًا من جهة حكومية.</p><div class="news">${a.items.map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener"><b>${esc(x.ti)}</b><small>${esc(x.d)} · ${esc(ago(x.s))}</small></a>`).join('')}</div>`;sheet.classList.add('open');sheet.scrollTop=0;$('info').classList.remove('show');flyTo(a.lat,a.lon,2);return;}
+  body.innerHTML=`<h2>🚨 ${esc(a.type)}</h2><p><span class="lvl" style="color:${ACOL[a.lv]};float:none">${ALV[a.lv]}</span> ${esc(a.place)}</p><p class="note">المصدر: ${esc(a.src)}${a.t?' · '+esc(fmtT(a.t)):''}</p><h3>نص الإنذار كما وصل للناس</h3><div class="atxt">${esc(a.txt)}</div><div class="src"><a href="${tr}" target="_blank" rel="noopener">ترجمه للعربي</a>${a.url?`<a href="${esc(a.url)}" target="_blank" rel="noopener">الصفحة الرسمية</a>`:''}</div>`;
+  sheet.classList.add('open');sheet.scrollTop=0;$('info').classList.remove('show');flyTo(a.lat,a.lon,2);}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-alert]');if(b){e.stopPropagation();openAlert(+b.dataset.alert);}},true);
+const NWS_AR={'Tornado Warning':'إنذار إعصار قمعي','Flash Flood Warning':'إنذار سيول مفاجئة','Flood Warning':'إنذار فيضان','Severe Thunderstorm Warning':'إنذار عواصف رعدية شديدة','Winter Storm Warning':'إنذار عاصفة شتوية','Blizzard Warning':'إنذار عاصفة ثلجية','Hurricane Warning':'إنذار إعصار','Tropical Storm Warning':'إنذار عاصفة مدارية','Tsunami Warning':'إنذار تسونامي','Red Flag Warning':'إنذار خطر حرائق','Excessive Heat Warning':'إنذار حر شديد','Extreme Heat Warning':'إنذار حر شديد','High Wind Warning':'إنذار رياح قوية','Ice Storm Warning':'إنذار عاصفة جليدية','Extreme Cold Warning':'إنذار برد شديد','Dust Storm Warning':'إنذار عاصفة غبارية'};
+const GD_AR={EQ:'زلزال',TC:'إعصار مداري',FL:'فيضان',VO:'بركان',DR:'جفاف',WF:'حرائق غابات'};
+function addAlerts(list){if(!list.length)return;if(!S.aLive){S.alerts=[];S.aLive=true;}if(list[0].war)S.alerts=S.alerts.filter(a=>!a.war);S.alerts.push(...list);stats();if(cur==='alerts')open('alerts');}
+fetch('https://www.gdacs.org/gdacsapi/api/events/geteventlist/MAP').then(r=>r.json()).then(j=>{
+  addAlerts((j.features||[]).filter(f=>f.geometry&&f.geometry.type==='Point').map(f=>{const p=f.properties||{},lv={Red:3,Orange:2}[p.alertlevel]||1;
+    return {src:'GDACS',lv,type:GD_AR[p.eventtype]||String(p.eventtype||'كارثة'),place:String(p.country||p.name||''),lat:+f.geometry.coordinates[1],lon:+f.geometry.coordinates[0],t:Date.parse(p.fromdate)||null,
+      txt:String([p.name,p.description,p.severitydata&&p.severitydata.severitytext].filter(Boolean).join(' — ')),url:p.url&&/^https?:/.test(p.url.report||'')?p.url.report:''};}).filter(a=>a.lv>=2||a.t>Date.now()-3*864e5));
+}).catch(()=>{});
+fetch('https://api.weather.gov/alerts/active?status=actual&severity=Extreme,Severe',{headers:{Accept:'application/geo+json'}}).then(r=>r.json()).then(j=>{
+  addAlerts((j.features||[]).filter(f=>f.geometry&&f.geometry.coordinates).slice(0,40).map(f=>{const p=f.properties,ring=f.geometry.type==='Polygon'?f.geometry.coordinates[0]:f.geometry.coordinates[0][0];
+    const lon=ring.reduce((s,c)=>s+c[0],0)/ring.length,lat=ring.reduce((s,c)=>s+c[1],0)/ring.length;
+    return {src:'الأرصاد الأمريكية NWS',lv:p.severity==='Extreme'?3:2,type:NWS_AR[p.event]||String(p.event),place:String(p.areaDesc||'').slice(0,90),lat,lon,t:Date.parse(p.sent)||null,
+      txt:[p.headline,p.description,p.instruction].filter(Boolean).join('\n\n'),url:''};}));
+}).catch(()=>{});
+function warAlerts(){
+  const q='("صفارات الإنذار" OR غارة OR غارات OR قصف OR صاروخ OR صواريخ OR مسيرة OR اشتباكات OR انفجار) sourcelang:arabic';
+  fetch('https://api.gdeltproject.org/api/v2/doc/doc?query='+encodeURIComponent(q)+'&mode=artlist&maxrecords=150&sort=datedesc&timespan=6h&format=json').then(r=>r.json()).then(j=>{
+    const arts=(j.articles||[]).filter(a=>/^https?:\/\//.test(a.url)&&a.title);const out=[];
+    CONFLICTS.forEach(c=>{const seen=new Set();const items=arts.filter(a=>c.kw.some(k=>a.title.includes(k))).filter(a=>!seen.has(a.title)&&seen.add(a.title)).slice(0,12);
+      if(!items.length)return;const lv=items.length>=6?3:items.length>=2?2:1;
+      const tt=items.map(a=>{const m=/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)/.exec(a.seendate||'');return m?Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]):0;});
+      out.push({war:true,src:'رصد الأخبار (GDELT)',lv,type:'تنبيه حرب',place:c.n,lat:c.lat+1.4,lon:c.lon+1.4,t:Math.max(...tt)||null,txt:items.map(a=>a.title).join('\n'),items:items.map(a=>({ti:String(a.title),u:a.url,d:String(a.domain||''),s:a.seendate}))});});
+    S.war=out.length;addAlerts(out);
+  }).catch(()=>{});}
+warAlerts();setInterval(warAlerts,10*60*1000);
+function stats(){$('stats').innerHTML=`<div class="stat"><b>${CONFLICTS.length}</b>مناطق نزاع</div><div class="stat"><b>${S.quakes.length}</b>${S.live?'زلزال اليوم':'زلزال (عينة)'}</div><div class="stat"><b>${S.alerts.length}</b>${S.aLive?'إنذار نشط':'إنذار (أمثلة)'}</div><div class="stat"><b>${CHOKE.length}</b>مضائق</div>`;
+  $('liveTxt').textContent=S.live?'زلازل مباشرة':'وضع العرض';}
+
+// زلازل مباشرة (تعمل عند استضافة الصفحة على موقعك)
+fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson').then(r=>r.json()).then(j=>{
+  const q=(j.features||[]).map(f=>({lon:+f.geometry.coordinates[0],lat:+f.geometry.coordinates[1],m:+f.properties.mag||0,n:String(f.properties.place||''),t:+f.properties.time})).filter(q=>isFinite(q.lat)&&isFinite(q.lon));
+  if(q.length){S.quakes=q;S.live=true;stats();if(cur!=='radar')open(cur);}}).catch(()=>{});
+
+window.addEventListener('resize',size);size();stats();requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>
