@@ -22,6 +22,51 @@ button,input{font:inherit;color:inherit}
 </style>
 </head>
 <body>
+<style>
+.splash{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 42%,#0d1424,#03050b 70%);display:grid;place-items:center;transition:opacity .7s ease,visibility .7s}
+.splash.out{opacity:0;visibility:hidden}
+.splash::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);pointer-events:none}
+.splash .cn{position:absolute;width:56px;height:56px;border:2px solid rgba(201,168,74,.6)}
+.splash .c1{top:max(24px,env(safe-area-inset-top));inset-inline-start:24px;border-inline-end:0;border-bottom:0}
+.splash .c2{top:max(24px,env(safe-area-inset-top));inset-inline-end:24px;border-inline-start:0;border-bottom:0}
+.splash .c3{bottom:24px;inset-inline-start:24px;border-inline-end:0;border-top:0}
+.splash .c4{bottom:24px;inset-inline-end:24px;border-inline-start:0;border-top:0}
+.splash .ver{position:absolute;top:calc(max(24px,env(safe-area-inset-top)) + 22px);inset-inline-start:44px;font:13px var(--mono);letter-spacing:.3em;color:rgba(201,168,74,.8);direction:ltr}
+.splash .box{display:grid;justify-items:center;gap:30px;width:min(340px,80vw)}
+.orb{width:min(240px,62vw);aspect-ratio:1}
+.orb .r{transform-origin:120px 120px}
+.orb .r1{animation:rot 9s linear infinite}.orb .r2{animation:rot 6s linear infinite reverse}.orb .r3{animation:rot 4s linear infinite}
+.orb .sw{transform-origin:120px 120px;animation:rot 2.4s linear infinite}
+.orb .core{animation:pulse 1.8s ease-in-out infinite;transform-origin:120px 120px}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.08);opacity:.75}}
+.splash h1{margin:0;font-size:clamp(56px,16vw,84px);line-height:1;color:#f3ecd6;letter-spacing:.06em;display:flex;gap:.04em}
+.splash h1 span{display:inline-block;padding:0 .08em;clip-path:inset(0 0 0 100%);filter:blur(4px);animation:in 1.1s .3s cubic-bezier(.2,.7,.2,1) forwards;text-shadow:0 0 24px rgba(230,194,92,.35)}
+@keyframes in{to{clip-path:inset(0 0 0 0);filter:none}}
+.splash .sub{margin-top:-18px;color:var(--mute);font-size:14px;letter-spacing:.08em}
+.splash .bar{width:100%;height:3px;background:rgba(201,168,74,.15);border-radius:2px;overflow:hidden}
+.splash .bar i{display:block;height:100%;width:4%;background:linear-gradient(90deg,#c9a84a,#5fe1ff);transition:width .5s ease}
+.splash .st{width:100%;font-size:14px;color:#aab4cf;min-height:22px;text-align:start}
+.splash .st::after{content:"";display:inline-block;width:8px;height:14px;background:#c9a84a;margin-inline-start:6px;vertical-align:-2px;animation:bl 1s infinite}
+</style>
+<div class="splash" id="splash" aria-label="جارٍ التحميل">
+  <i class="cn c1"></i><i class="cn c2"></i><i class="cn c3"></i><i class="cn c4"></i>
+  <span class="ver">V 2.0</span>
+  <div class="box">
+    <svg class="orb" viewBox="0 0 240 240" aria-hidden="true">
+      <defs><linearGradient id="swg" x1="0" x2="1"><stop offset="0" stop-color="#c9a84a" stop-opacity="0"/><stop offset="1" stop-color="#c9a84a" stop-opacity=".45"/></linearGradient></defs>
+      <g class="r r1"><circle cx="120" cy="120" r="112" fill="none" stroke="rgba(201,168,74,.35)" stroke-width="1.5"/><circle cx="196" cy="38" r="7" fill="#e6c25c"/><circle cx="50" cy="205" r="3.5" fill="#c9a84a"/></g>
+      <g class="r r2"><circle cx="120" cy="120" r="86" fill="none" stroke="rgba(95,225,255,.3)" stroke-width="1.5"/><circle cx="190" cy="70" r="6" fill="#5fe1ff"/><circle cx="105" cy="205" r="3" fill="#2a8aa0"/></g>
+      <g class="r r3"><circle cx="120" cy="120" r="60" fill="none" stroke="rgba(201,168,74,.45)" stroke-width="1.5"/><circle cx="168" cy="85" r="5" fill="#e6c25c"/></g>
+      <g class="sw"><path d="M120 120 L120 60 A60 60 0 0 1 172 90 Z" fill="url(#swg)"/></g>
+      <g class="core"><circle cx="120" cy="120" r="34" fill="rgba(201,168,74,.08)" stroke="#e6c25c" stroke-width="3"/><path d="M120 98v44M98 120h44" stroke="rgba(230,194,92,.5)" stroke-width="1"/><circle cx="120" cy="120" r="3" fill="#ff4d5e"/></g>
+    </svg>
+    <h1 id="spT"><span>رَصد</span></h1>
+    <div class="sub">مرصد عالمي مفتوح المصادر</div>
+    <div class="bar"><i id="spBar"></i></div>
+    <div class="st" id="spSt">جارٍ إنشاء اتصال آمن</div>
+  </div>
+</div>
 
 <style>
 #map{position:fixed;inset:0;background:radial-gradient(1px 1px at 20% 30%,#fff8,transparent),radial-gradient(1px 1px at 70% 60%,#fff6,transparent),radial-gradient(1px 1px at 40% 80%,#fff5,transparent),radial-gradient(1px 1px at 85% 15%,#fff7,transparent),radial-gradient(1.5px 1.5px at 10% 70%,#fff6,transparent),#03050d}
@@ -67,7 +112,7 @@ button,input{font:inherit;color:inherit}
 .mk-c span{position:absolute;inset:3px;display:grid;place-items:center;font-size:14px;filter:drop-shadow(0 0 6px #ff4d5e)}
 .mk-c b{position:absolute;top:26px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:#ffd0d5;text-shadow:0 0 4px #000,0 0 4px #000;pointer-events:none}
 .mk-a{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:700 11px var(--mono);color:#0b1022;cursor:pointer;box-shadow:0 0 0 3px rgba(0,0,0,.35)}
-.mk-k{width:12px;height:12px;background:#ffc65c;transform:rotate(45deg);cursor:pointer;box-shadow:0 0 8px #ffc65c}
+.mk-k{width:18px;height:18px;display:grid;place-items:center;cursor:pointer}.mk-k::before{content:"";width:11px;height:11px;background:#ffc65c;transform:rotate(45deg);box-shadow:0 0 8px #ffc65c}
 .mk-tv{width:76px;cursor:pointer;background:rgba(6,9,18,.92);border:1.5px solid var(--edge);border-radius:6px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.5)}
 .mk-tv .sc{height:40px;display:grid;place-items:center;background:linear-gradient(135deg,#0f2347,#1c0f30);font-size:16px;position:relative}
 .mk-tv .sc::after{content:"LIVE";position:absolute;top:3px;inset-inline-start:4px;font:700 8px var(--mono);color:#fff;background:var(--red);padding:0 3px;border-radius:2px}
@@ -130,6 +175,8 @@ button,input{font:inherit;color:inherit}
 .news a b{font-size:15px;font-weight:600;line-height:1.5}.news a small{display:block;color:var(--mute);font-size:12px;margin-top:3px}
 .src{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.src a{border:1px solid var(--line);border-radius:999px;padding:9px 14px;color:var(--edge);text-decoration:none;font-size:14px}
 .atxt{white-space:pre-wrap;direction:ltr;text-align:left;background:#0b1328;border:1px solid var(--line);border-inline-start:4px solid var(--red);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6;max-height:40vh;overflow:auto}
+.artx{white-space:pre-wrap;background:#0b1328;border:1px solid var(--line);border-inline-start:4px solid var(--red);border-radius:12px;padding:12px 14px;font-size:16px;line-height:1.8}
+.orig{margin-top:10px}.orig summary{cursor:pointer;color:var(--mute);font-size:14px;padding:8px 0;min-height:44px}
 .spin{color:var(--mute);padding:14px 0}
 .feed .hd{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
 .feed .sv{font-weight:700}.feed .dm{background:#121b33;border-radius:6px;padding:2px 8px;direction:ltr}
@@ -163,9 +210,19 @@ button,input{font:inherit;color:inherit}
   <button data-v="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>حول</button>
 </nav>
 
+<script>window.echarts={registerMap:function(n,g){window.__geo=g;if(window.__onGeo)window.__onGeo();}};</script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/world.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
 <script>
 {
+// ================= شاشة البداية =================
+const SP={el:document.getElementById('splash'),p:4,t0:Date.now(),done:false};
+
+function spStep(p,txt){if(SP.done)return;SP.p=Math.max(SP.p,p);document.getElementById('spBar').style.width=SP.p+'%';if(txt)document.getElementById('spSt').textContent=txt;if(SP.p>=100)spEnd();}
+function spEnd(){if(SP.done)return;const wait=Math.max(0,2600-(Date.now()-SP.t0));setTimeout(()=>{SP.done=true;document.getElementById('spBar').style.width='100%';document.getElementById('spSt').textContent='جاهز';setTimeout(()=>SP.el.classList.add('out'),350);},wait);}
+const spMsgs=[[18,'جارٍ الاتصال بالأقمار الصناعية'],[36,'رصد الزلازل حول العالم'],[54,'جلب إنذارات الكوارث'],[70,'تشغيل شاشات البث'],[84,'تحليل أخبار مناطق النزاع']];
+spMsgs.forEach(([p,m],i)=>setTimeout(()=>spStep(p,m),350+i*420));
+setTimeout(()=>spStep(100),6000);
 // ================= البيانات =================
 const CONFLICTS=[
  {q:'أوكرانيا',iso:'ukr',kw:['أوكراني','كييف','خاركيف','أوديسا','دونيتسك','زابوريجيا'],n:'الحرب في أوكرانيا',lat:48.6,lon:36.5,l:'مرتفع',d:'حرب واسعة بين روسيا وأوكرانيا منذ فبراير 2022، تتركز المعارك في الشرق والجنوب.'},
@@ -197,13 +254,13 @@ const ROUTES=[
  {n:'الأطلسي ← الهادئ عبر بنما',p:[[40.5,-73.9],[30,-74],[20.2,-73.6],[14,-76],[9.4,-79.9],[7,-80],[10,-90],[16,-103],[23,-111],[33.7,-118.3]]},
  {n:'طريق رأس الرجاء الصالح',p:[[5.8,80.5],[-10,65],[-28,40],[-35,20],[-30,8],[-10,0],[10,-20],[28,-17],[36,-10],[43.5,-10],[48.5,-5.5],[51.9,4]]}
 ];
-const PLACES=[['السعودية',24,45],['مصر',26.8,30.8],['الإمارات',24,54],['الكويت',29.3,47.6],['قطر',25.3,51.2],['البحرين',26,50.5],['عُمان',21,57],['اليمن',15.5,47.5],['العراق',33,44],['الأردن',31,36],['سوريا',35,38],['لبنان',33.9,35.9],['فلسطين',31.9,35.2],['تركيا',39,35],['إيران',32,53],['باكستان',30,70],['الهند',21,78],['الصين',35,103],['اليابان',36,138],['كوريا الجنوبية',36.5,128],['روسيا',60,90],['أوكرانيا',49,32],['ألمانيا',51,10],['فرنسا',46.5,2.5],['بريطانيا',54,-2],['إسبانيا',40,-4],['إيطاليا',42.8,12.5],['أمريكا',39,-98],['كندا',56,-106],['المكسيك',23,-102],['البرازيل',-10,-52],['الأرجنتين',-34,-64],['جنوب أفريقيا',-29,24],['نيجيريا',9,8],['إثيوبيا',9,39.5],['السودان',15.5,30.5],['المغرب',32,-6],['الجزائر',28,2.6],['تونس',34,9.5],['ليبيا',27,17],['أستراليا',-25,134],['إندونيسيا',-2,118]];
+const PLACES=[['السعودية',24,45],['الرياض',24.71,46.68],['جدة',21.54,39.17],['مكة المكرمة',21.42,39.83],['المدينة المنورة',24.47,39.61],['الدمام',26.43,50.1],['القصيم',26.33,43.97],['عنيزة',26.08,43.99],['بريدة',26.33,43.97],['أبها',18.22,42.5],['تبوك',28.38,36.57],['حائل',27.52,41.69],['نيوم',28.0,35.2],['الإمارات',24,54],['دبي',25.2,55.27],['الكويت',29.3,47.6],['قطر',25.3,51.2],['البحرين',26,50.5],['عُمان',21,57],['اليمن',15.5,47.5],['العراق',33,44],['الأردن',31,36],['سوريا',35,38],['لبنان',33.9,35.9],['فلسطين',31.9,35.2],['مصر',26.8,30.8],['السودان',15.5,30.5],['جنوب السودان',7.3,30.3],['ليبيا',27,17],['تونس',34,9.5],['الجزائر',28,2.6],['المغرب',32,-6],['موريتانيا',20.3,-10.3],['الصومال',5.5,46],['جيبوتي',11.8,42.6],['جزر القمر',-11.9,43.9],['تركيا',39,35],['إيران',32,53],['أفغانستان',33.9,67.7],['باكستان',30,70],['الهند',21,78],['بنغلاديش',23.7,90.4],['سريلانكا',7.9,80.8],['نيبال',28.4,84.1],['بوتان',27.5,90.4],['جزر المالديف',3.2,73.2],['الصين',35,103],['اليابان',36,138],['كوريا الجنوبية',36.5,128],['كوريا الشمالية',40.3,127.5],['منغوليا',46.9,103.8],['تايوان',23.7,121],['هونغ كونغ',22.3,114.2],['روسيا',60,90],['كازاخستان',48,67],['أوزبكستان',41.4,64.6],['تركمانستان',39,59.6],['قيرغيزستان',41.2,74.8],['طاجيكستان',38.9,71.3],['أذربيجان',40.1,47.6],['أرمينيا',40.1,45],['جورجيا',42.3,43.4],['ميانمار',21,96],['تايلاند',15.9,100.9],['لاوس',19.9,102.5],['كمبوديا',12.6,104.9],['فيتنام',14.1,108.3],['ماليزيا',4.2,102],['سنغافورة',1.35,103.8],['إندونيسيا',-2,118],['الفلبين',12.9,121.8],['بروناي',4.5,114.7],['تيمور الشرقية',-8.9,125.7],['أوكرانيا',49,32],['بيلاروسيا',53.7,28],['مولدوفا',47.4,28.4],['بولندا',52,19],['ألمانيا',51,10],['فرنسا',46.5,2.5],['بريطانيا',54,-2],['أيرلندا',53.4,-8.2],['إسبانيا',40,-4],['البرتغال',39.4,-8.2],['إيطاليا',42.8,12.5],['اليونان',39.1,21.8],['قبرص',35.1,33.4],['مالطا',35.9,14.4],['هولندا',52.1,5.3],['بلجيكا',50.5,4.5],['لوكسمبورغ',49.8,6.1],['سويسرا',46.8,8.2],['النمسا',47.5,14.6],['التشيك',49.8,15.5],['سلوفاكيا',48.7,19.7],['المجر',47.2,19.5],['رومانيا',45.9,25],['بلغاريا',42.7,25.5],['صربيا',44,21],['كرواتيا',45.1,15.2],['البوسنة والهرسك',43.9,17.7],['سلوفينيا',46.2,14.9],['الجبل الأسود',42.7,19.4],['مقدونيا الشمالية',41.6,21.7],['ألبانيا',41.2,20.2],['كوسوفو',42.6,20.9],['الدنمارك',56.3,9.5],['النرويج',60.5,8.5],['السويد',60.1,18.6],['فنلندا',61.9,25.7],['آيسلندا',64.9,-19],['إستونيا',58.6,25],['لاتفيا',56.9,24.6],['ليتوانيا',55.2,23.9],['أمريكا',39,-98],['كندا',56,-106],['المكسيك',23,-102],['غواتيمالا',15.8,-90.2],['هندوراس',15.2,-86.2],['السلفادور',13.8,-88.9],['نيكاراغوا',12.9,-85.2],['كوستاريكا',9.7,-83.8],['بنما',8.5,-80.8],['كوبا',21.5,-77.8],['هايتي',18.9,-72.3],['جمهورية الدومينيكان',18.7,-70.2],['جامايكا',18.1,-77.3],['البهاما',25,-77.4],['البرازيل',-10,-52],['الأرجنتين',-34,-64],['تشيلي',-35.7,-71.5],['بيرو',-9.2,-75],['كولومبيا',4.6,-74.3],['فنزويلا',6.4,-66.6],['الإكوادور',-1.8,-78.2],['بوليفيا',-16.3,-63.6],['باراغواي',-23.4,-58.4],['الأوروغواي',-32.5,-55.8],['غيانا',4.9,-58.9],['سورينام',3.9,-56],['نيجيريا',9,8],['إثيوبيا',9,39.5],['إريتريا',15.2,39.8],['كينيا',0,38],['أوغندا',1.4,32.3],['تنزانيا',-6.4,34.9],['رواندا',-1.9,29.9],['بوروندي',-3.4,29.9],['الكونغو الديمقراطية',-4,21.8],['جمهورية الكونغو',-0.2,15.8],['الغابون',-0.8,11.6],['الكاميرون',7.4,12.4],['تشاد',15.5,18.7],['النيجر',17.6,8.1],['مالي',17.6,-4],['بوركينا فاسو',12.2,-1.6],['السنغال',14.5,-14.5],['غامبيا',13.4,-15.3],['غينيا',9.9,-9.7],['غينيا بيساو',11.8,-15.2],['سيراليون',8.5,-11.8],['ليبيريا',6.4,-9.4],['ساحل العاج',7.5,-5.5],['غانا',7.9,-1],['توغو',8.6,0.8],['بنين',9.3,2.3],['جمهورية أفريقيا الوسطى',6.6,20.9],['غينيا الاستوائية',1.7,10.3],['أنغولا',-11.2,17.9],['زامبيا',-13.1,27.8],['زيمبابوي',-19,29.2],['موزمبيق',-18.7,35.5],['ملاوي',-13.3,34.3],['مدغشقر',-18.8,46.9],['موريشيوس',-20.3,57.6],['سيشل',-4.7,55.5],['ناميبيا',-22.9,18.5],['بوتسوانا',-22.3,24.7],['جنوب أفريقيا',-29,24],['ليسوتو',-29.6,28.2],['إسواتيني',-26.5,31.5],['الرأس الأخضر',16,-24],['أستراليا',-25,134],['نيوزيلندا',-41,174],['بابوا غينيا الجديدة',-6.3,143.9],['فيجي',-17.7,178],['جزر سليمان',-9.6,160.2],['فانواتو',-15.4,166.9],['ساموا',-13.8,-172.1],['تونغا',-21.2,-175.2],['غرينلاند',72,-40],['القارة القطبية الجنوبية',-80,0]];
 const SAMPLE_Q=[[37.5,141.5,5.1,'قرب ساحل هونشو، اليابان'],[-6.2,105.2,4.8,'جنوب سومطرة، إندونيسيا'],[-30.5,-71.6,5.4,'ساحل وسط تشيلي'],[51.8,-171,4.6,'جزر ألوشيان، ألاسكا'],[36.1,-120.6,3.2,'وسط كاليفورنيا'],[16.2,-98.1,4.9,'أواكساكا، المكسيك'],[38.4,37.6,4.2,'شرق تركيا'],[28.1,57.2,4.5,'جنوب إيران'],[-5.3,145.1,5.6,'بابوا غينيا الجديدة'],[7.1,126.6,5.0,'مينداناو، الفلبين'],[-20.4,-174.9,5.3,'تونغا'],[38.1,22.1,3.9,'اليونان'],[-15.4,-75.1,4.7,'جنوب بيرو'],[-41.3,174.2,4.4,'نيوزيلندا'],[36.5,70.6,4.3,'هندوكوش، أفغانستان']].map(a=>({lat:a[0],lon:a[1],m:a[2],n:a[3],t:null}));
 
 // ================= الحالة =================
 const SAMPLE_A=[
- {src:'مثال',lv:3,type:'إنذار تسونامي',place:'ساحل المحيط الهادئ',lat:-33,lon:-72,t:null,txt:'TSUNAMI WARNING: A tsunami has been generated. Move immediately to high ground or inland. Stay away from the coast until officials say it is safe.'},
- {src:'مثال',lv:3,type:'إنذار إعصار قمعي',place:'وسط الولايات المتحدة',lat:36,lon:-97,t:null,txt:'TORNADO WARNING. At this time, a tornado was located near the area moving east at 30 mph. TAKE COVER NOW! Move to a basement or an interior room on the lowest floor of a sturdy building.'},
+ {qe:'tsunami',src:'مثال',lv:3,type:'إنذار تسونامي',place:'ساحل المحيط الهادئ',lat:-33,lon:-72,t:null,txt:'TSUNAMI WARNING: A tsunami has been generated. Move immediately to high ground or inland. Stay away from the coast until officials say it is safe.'},
+ {qe:'tornado',src:'مثال',lv:3,type:'إنذار إعصار قمعي',place:'وسط الولايات المتحدة',lat:36,lon:-97,t:null,txt:'TORNADO WARNING. At this time, a tornado was located near the area moving east at 30 mph. TAKE COVER NOW! Move to a basement or an interior room on the lowest floor of a sturdy building.'},
  {src:'مثال',lv:2,type:'إعصار مداري',place:'غرب المحيط الهادئ',lat:15,lon:128,t:null,txt:'Tropical cyclone with sustained winds up to 150 km/h expected to reach populated areas. Orange alert: moderate humanitarian impact possible.'},
  {src:'مثال',lv:2,type:'فيضان',place:'جنوب آسيا',lat:24,lon:89,t:null,txt:'Flood alert: heavy rainfall has caused rivers to overflow. Residents of low-lying areas should prepare to evacuate.'},
  {src:'مثال',lv:1,type:'بركان',place:'إندونيسيا',lat:-7.5,lon:110.4,t:null,txt:'Volcanic activity increased. Avoid the area within 5 km of the crater. Ash fall possible in nearby villages.'}];
@@ -231,26 +288,35 @@ let map=null;
 if(!window.maplibregl){$('err').style.display='grid';}
 else{
  map=new maplibregl.Map({container:'map',center:[45,24],zoom:1.5,attributionControl:{compact:true},maxPitch:70,
-  style:{version:8,
+  style:{version:8,projection:{type:'globe'},
    sources:{sat:{type:'raster',tiles:[ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'},
             lbl:{type:'raster',tiles:[ESRI+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19}},
-   layers:[{id:'sat',type:'raster',source:'sat',paint:{'raster-saturation':-0.15,'raster-brightness-max':0.9}},{id:'lbl',type:'raster',source:'lbl',paint:{'raster-opacity':0.9}}]}});
- map.on('style.load',()=>{try{map.setProjection({type:'globe'});}catch(e){}try{map.setSky({'atmosphere-blend':['interpolate',['linear'],['zoom'],0,1,5,1,7,0]});}catch(e){}});
+   layers:[{id:'bg',type:'background',paint:{'background-color':'#2b3a4e'}},{id:'sat',type:'raster',source:'sat',paint:{'raster-saturation':-0.15,'raster-brightness-max':0.9,'raster-opacity':['interpolate',['linear'],['zoom'],2.8,0,4.5,1]}},{id:'lbl',type:'raster',source:'lbl',paint:{'raster-opacity':0.9}}],
+   sky:{'atmosphere-blend':['interpolate',['linear'],['zoom'],0,1,5,1,7,0]}}});
+ map.on('style.load',()=>{try{map.setProjection({type:'globe'});}catch(e){}});
  map.on('load',()=>{
   map.addSource('routes',{type:'geojson',data:routesGeo()});
   map.addLayer({id:'routes',type:'line',source:'routes',paint:{'line-color':'#7fc4ff','line-width':1.6,'line-opacity':.8,'line-dasharray':[2,2]}});
   map.addSource('quakes',{type:'geojson',data:fc([])});
-  map.addLayer({id:'quakes-h',type:'circle',source:'quakes',paint:{'circle-radius':['*',['-',['get','m'],1.5],5],'circle-color':'#ff9a3c','circle-opacity':.18,'circle-blur':.6}});
-  map.addLayer({id:'quakes',type:'circle',source:'quakes',paint:{'circle-radius':['max',3,['*',['-',['get','m'],2],2.6]],'circle-color':'#ff9a3c','circle-stroke-color':'#fff','circle-stroke-width':1,'circle-opacity':.9}});
+  map.addLayer({id:'quakes-h',type:'circle',source:'quakes',paint:{'circle-radius':['interpolate',['linear'],['get','m'],2.5,6,5,10,7,16],'circle-color':['interpolate',['linear'],['get','m'],2.5,'#ffd65c',4.5,'#ff9a3c',6,'#ff3c5a'],'circle-opacity':.2,'circle-blur':.5}});
+  map.addLayer({id:'quakes',type:'circle',source:'quakes',paint:{'circle-radius':['interpolate',['linear'],['get','m'],2.5,2.5,5,4,7,6],'circle-color':['interpolate',['linear'],['get','m'],2.5,'#ffd65c',4.5,'#ff9a3c',6,'#ff3c5a'],'circle-stroke-color':'rgba(255,255,255,.85)','circle-stroke-width':.8}});
   map.addSource('iss',{type:'geojson',data:fc([])});
   map.addLayer({id:'iss',type:'line',source:'iss',paint:{'line-color':'#ffd97a','line-width':1.5,'line-dasharray':[1,2],'line-opacity':.8}});
   map.on('click','quakes',e=>{const p=e.features[0].properties;show('q',S.quakes[p.i]);});
   map.on('mouseenter','quakes',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','quakes',()=>map.getCanvas().style.cursor='');
-  setQuakes();applyLayers();
+  setQuakes();applyLayers();addLand();
  });
  map.on('error',e=>{});
  ['dragstart','zoomstart','rotatestart','pitchstart'].forEach(ev=>map.on(ev,e=>{if(e.originalEvent)stopSpin();}));
 }
+function landGeo(){const g=window.__geo;if(!g||!g.features)return null;const sc=g.UTF8Scale||1024,enc=!!g.UTF8Encoding;
+  const dec=(str,off)=>{const r=[];let px=off[0],py=off[1];for(let i=0;i<str.length;i+=2){let x=str.charCodeAt(i)-64,y=str.charCodeAt(i+1)-64;x=(x>>1)^(-(x&1));y=(y>>1)^(-(y&1));x+=px;y+=py;px=x;py=y;r.push([x/sc,y/sc]);}return r;};
+  return fc(g.features.filter(f=>f.geometry).map(f=>{const G=f.geometry;let c=G.coordinates;
+    if(enc)c=G.type==='Polygon'?c.map((r,i)=>dec(r,G.encodeOffsets[i])):c.map((p,pi)=>p.map((r,ri)=>dec(r,G.encodeOffsets[pi][ri])));
+    return {type:'Feature',properties:{},geometry:{type:G.type,coordinates:c}};}));}
+function addLand(){if(!map||!map.isStyleLoaded()||map.getSource('land'))return;const d=landGeo();if(!d)return;
+  map.addSource('land',{type:'geojson',data:d});map.addLayer({id:'land',type:'fill',source:'land',paint:{'fill-color':'#0c0e13'}},'sat');map.addLayer({id:'land-l',type:'line',source:'land',paint:{'line-color':'#5d6779','line-opacity':.9,'line-width':.6}},'sat');}
+window.__onGeo=()=>addLand();
 function fc(f){return {type:'FeatureCollection',features:f};}
 function routesGeo(){return fc(ROUTES.map(r=>({type:'Feature',properties:{n:r.n},geometry:{type:'LineString',coordinates:r.p.map(p=>[p[1],p[0]])}})));}
 function setQuakes(){if(!map||!map.getSource('quakes'))return;map.getSource('quakes').setData(fc(S.quakes.map((q,i)=>({type:'Feature',properties:{m:q.m,i},geometry:{type:'Point',coordinates:[q.lon,q.lat]}}))));}
@@ -310,7 +376,7 @@ function show(k,o){let h='';
   else if(k==='w'){const i=CONFLICTS.indexOf(o);h=`<span class="lvl">${esc(o.l)}</span><b>⚠ ${esc(o.n)}</b><p>${esc(o.d)}</p><div class="two"><button class="nbtn" data-wall="1">📺 شاشات البث</button><button class="nbtn alt" data-news="${i}">📰 الأخبار</button></div><button class="nbtn alt" data-zoom="${i}">🛰️ قرّب بصور الأقمار الصناعية</button>`;}
   else if(k==='c')h=`<b>◆ ${esc(o.n)}</b><p>${esc(o.d)}</p><button class="nbtn alt" data-zl="${o.lat},${o.lon}">🛰️ قرّب على المضيق</button>`;
   else if(k==='a')h=`<span class="lvl" style="color:${ACOL[o.lv]}">${ALV[o.lv]}</span><b>${o.war?'⚔️':'🚨'} ${esc(o.type)}</b><p>${esc(o.place)}${o.t?' · '+esc(fmtT(o.t)):''}</p><button class="nbtn" data-alert="${S.alerts.indexOf(o)}">${o.war?'شوف الأخبار':'اقرأ نص الإنذار'}</button>`;
-  else h=`<span class="lvl m">قوة ${esc(o.m.toFixed(1))}</span><b>زلزال</b><p>${esc(o.n)}${o.t?' · '+esc(fmtT(o.t)):''}</p><button class="nbtn alt" data-zl="${o.lat},${o.lon}">🛰️ قرّب على المكان</button>`;
+  else h=`<span class="lvl m">قوة ${esc(o.m.toFixed(1))}</span><b>زلزال</b><p>${esc(o.n)}${o.t?' · '+esc(fmtT(o.t)):''}</p><div class="two"><button class="nbtn" data-qn="${S.quakes.indexOf(o)}">📰 أخبار الزلزال</button><button class="nbtn alt" data-zl="${o.lat},${o.lon}">🛰️ قرّب</button></div>`;
   $('infoBody').innerHTML=h;$('info').classList.add('show');}
 $('infoX').onclick=()=>$('info').classList.remove('show');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-wall],[data-zoom],[data-zl],[data-pin]');if(!b)return;const d=b.dataset;
@@ -332,9 +398,9 @@ const V={
 const sheet=$('sheet'),body=$('sheetBody');let cur='radar';
 function open(v){cur=v;if(v!=='radar')closeWall();document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   if(v==='radar'){sheet.classList.remove('open');return;}$('info').classList.remove('show');body.innerHTML=V[v]();sheet.classList.add('open');sheet.scrollTop=0;if(v==='search'){const q=$('q');setTimeout(()=>q.focus(),300);q.oninput=()=>renderRes(q.value.trim());renderRes('');}}
-function renderRes(s){const all=[...PLACES.map(p=>({n:p[0],lat:p[1],lon:p[2],t:'دولة',z:4})),...CONFLICTS.map(c=>({n:c.n,lat:c.lat,lon:c.lon,t:'نزاع',z:5})),...CHOKE.map(c=>({n:c.n,lat:c.lat,lon:c.lon,t:'مضيق',z:8}))];
-  const r=s?all.filter(p=>p.n.includes(s)):all.slice(0,8);
-  $('res').innerHTML=r.length?r.slice(0,20).map(p=>`<button class="card" data-lat="${p.lat}" data-lon="${p.lon}" data-z="${p.z}"><b>${esc(p.n)}</b><p>${esc(p.t)}</p></button>`).join(''):`<p class="note">ما لقينا نتيجة، جرّبي اسم ثاني.</p>`;}
+function renderRes(s){const all=[...PLACES.map(p=>({n:p[0],lat:p[1],lon:p[2],t:PLACES.indexOf(p)<13||p[0]==='دبي'?'مدينة':'دولة',z:PLACES.indexOf(p)<13&&PLACES.indexOf(p)>0||p[0]==='دبي'?10:4})),...CONFLICTS.map(c=>({n:c.n,lat:c.lat,lon:c.lon,t:'نزاع',z:5})),...CHOKE.map(c=>({n:c.n,lat:c.lat,lon:c.lon,t:'مضيق',z:8}))];
+  const nz=x=>x.replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^ال/,'').replace(/\s+ال/g,' ');const k=nz(s);const r=s?all.filter(p=>nz(p.n).includes(k)):all.slice(0,12);
+  $('res').innerHTML=r.length?r.slice(0,30).map(p=>`<button class="card" data-lat="${p.lat}" data-lon="${p.lon}" data-z="${p.z}"><b>${esc(p.n)}</b><p>${esc(p.t)}</p></button>`).join(''):`<p class="note">ما لقينا نتيجة، جرّبي اسم ثاني.</p>`;}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(cur===b.dataset.v&&b.dataset.v!=='radar'?'radar':b.dataset.v);});
 body.addEventListener('change',e=>{const el=e.target;if(el.dataset.l){S.layers[el.dataset.l]=el.checked;save();applyLayers();}});
 body.addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;let o,k;
@@ -360,8 +426,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-news]');if
 // ================= الإنذارات =================
 function openAlert(i){const a=S.alerts[i];if(!a)return;closeWall();cur='alertd';document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==='alerts'));
   if(a.war)body.innerHTML=`<h2>⚔️ ${esc(a.type)}: ${esc(a.place)}</h2><p><span class="lvl" style="color:${ACOL[a.lv]};float:none">${ALV[a.lv]}</span> ${a.items.length} خبر عن غارات أو قصف أو اشتباكات خلال آخر 6 ساعات</p><p class="note">مبني على الأخبار المنشورة، وليس إنذارًا رسميًا.</p><div class="news">${a.items.map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener"><b>${esc(x.ti)}</b><small>${esc(x.d)} · ${esc(fmtT(x.t))}</small></a>`).join('')}</div>`;
-  else{const tr='https://translate.google.com/?sl=auto&tl=ar&op=translate&text='+encodeURIComponent(a.txt.slice(0,1800));
-    body.innerHTML=`<h2>🚨 ${esc(a.type)}</h2><p><span class="lvl" style="color:${ACOL[a.lv]};float:none">${ALV[a.lv]}</span> ${esc(a.place)}</p><p class="note">المصدر: ${esc(a.src)}${a.t?' · '+esc(fmtT(a.t)):''}</p><h3>نص الإنذار كما وصل للناس</h3><div class="atxt">${esc(a.txt)}</div><div class="src"><a href="${tr}" target="_blank" rel="noopener">ترجميه للعربي</a>${a.url?`<a href="${esc(a.url)}" target="_blank" rel="noopener">الصفحة الرسمية</a>`:''}</div>`;}
+  else{body.innerHTML=`<h2>🚨 ${esc(a.type)}</h2><p><span class="lvl" style="color:${ACOL[a.lv]};float:none">${ALV[a.lv]}</span> ${esc(a.place)}</p><p class="note">المصدر: ${esc(a.src)}${a.t?' · '+esc(fmtT(a.t)):''}</p><h3>نص الإنذار كما وصل للناس</h3><div class="artx" id="arTx">${a.ar?esc(a.ar):'<span class="spin">جارٍ الترجمة للعربي…</span>'}</div><details class="orig"><summary>النص الأصلي</summary><div class="atxt">${esc(a.txt)}</div></details>${a.url?`<div class="src"><a href="${esc(a.url)}" target="_blank" rel="noopener">الصفحة الرسمية</a></div>`:''}<h3>📰 أخبار عن نفس الحدث</h3><div class="news" id="evNews"><div class="spin">جارٍ البحث عن أخبار…</div></div>`;
+    eventNews(a.qe,'evNews');
+    if(!a.ar)toAr(a.txt).then(ar=>{a.ar=ar;const el=$('arTx');if(el&&cur==='alertd')el.textContent=ar;}).catch(()=>{const el=$('arTx');if(el)el.textContent='تعذّرت الترجمة الحين، والنص الأصلي تحت.';});}
   sheet.classList.add('open');sheet.scrollTop=0;$('info').classList.remove('show');flyTo(a.lat,a.lon,5);}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-alert]');if(b){e.stopPropagation();openAlert(+b.dataset.alert);}},true);
 const NWS_AR={'Tornado Warning':'إنذار إعصار قمعي','Flash Flood Warning':'إنذار سيول مفاجئة','Flood Warning':'إنذار فيضان','Severe Thunderstorm Warning':'إنذار عواصف رعدية شديدة','Winter Storm Warning':'إنذار عاصفة شتوية','Blizzard Warning':'إنذار عاصفة ثلجية','Hurricane Warning':'إنذار إعصار','Tropical Storm Warning':'إنذار عاصفة مدارية','Tsunami Warning':'إنذار تسونامي','Red Flag Warning':'إنذار خطر حرائق','Excessive Heat Warning':'إنذار حر شديد','Extreme Heat Warning':'إنذار حر شديد','High Wind Warning':'إنذار رياح قوية','Ice Storm Warning':'إنذار عاصفة جليدية','Extreme Cold Warning':'إنذار برد شديد','Dust Storm Warning':'إنذار عاصفة غبارية'};
@@ -369,14 +436,33 @@ const GD_AR={EQ:'زلزال',TC:'إعصار مداري',FL:'فيضان',VO:'بر
 function addAlerts(list){if(!list.length)return;if(!S.aLive){S.alerts=[];S.aLive=true;}if(list[0].war)S.alerts=S.alerts.filter(a=>!a.war);S.alerts.push(...list);stats();drawAlerts();if(cur==='alerts')open('alerts');}
 fetch('https://www.gdacs.org/gdacsapi/api/events/geteventlist/MAP').then(r=>r.json()).then(j=>{
   addAlerts((j.features||[]).filter(f=>f.geometry&&f.geometry.type==='Point').map(f=>{const p=f.properties||{},lv={Red:3,Orange:2}[p.alertlevel]||1;
-    return {src:'GDACS',lv,type:GD_AR[p.eventtype]||String(p.eventtype||'كارثة'),place:String(p.country||p.name||''),lat:+f.geometry.coordinates[1],lon:+f.geometry.coordinates[0],t:Date.parse(p.fromdate)||null,
+    const GD_EN={EQ:'earthquake',TC:'(cyclone OR hurricane OR typhoon OR storm)',FL:'(flood OR flooding)',VO:'(volcano OR eruption)',DR:'drought',WF:'(wildfire OR fire)'};const pl=String(p.country||'').split(',')[0].trim();
+    return {qe:pl?`"${pl}" ${GD_EN[p.eventtype]||''}`:'',src:'GDACS',lv,type:GD_AR[p.eventtype]||String(p.eventtype||'كارثة'),place:String(p.country||p.name||''),lat:+f.geometry.coordinates[1],lon:+f.geometry.coordinates[0],t:Date.parse(p.fromdate)||null,
       txt:String([p.name,p.description,p.severitydata&&p.severitydata.severitytext].filter(Boolean).join(' — ')),url:p.url&&/^https?:/.test(p.url.report||'')?p.url.report:''};}).filter(a=>a.lv>=2||a.t>Date.now()-3*864e5));
 }).catch(()=>{});
 fetch('https://api.weather.gov/alerts/active?status=actual&severity=Extreme,Severe',{headers:{Accept:'application/geo+json'}}).then(r=>r.json()).then(j=>{
   addAlerts((j.features||[]).filter(f=>f.geometry&&f.geometry.coordinates).slice(0,40).map(f=>{const p=f.properties,ring=f.geometry.type==='Polygon'?f.geometry.coordinates[0]:f.geometry.coordinates[0][0];
     const lon=ring.reduce((s,c)=>s+c[0],0)/ring.length,lat=ring.reduce((s,c)=>s+c[1],0)/ring.length;
-    return {src:'الأرصاد الأمريكية NWS',lv:p.severity==='Extreme'?3:2,type:NWS_AR[p.event]||String(p.event),place:String(p.areaDesc||'').slice(0,90),lat,lon,t:Date.parse(p.sent)||null,txt:[p.headline,p.description,p.instruction].filter(Boolean).join('\n\n'),url:''};}));
+    const base=String(p.event||'').replace(/ (Warning|Watch|Advisory|Statement)$/,''),ar1=String(p.areaDesc||'').split(';')[0].split(',')[0].trim();
+    return {qe:`"${base}" "${ar1}"`,src:'الأرصاد الأمريكية NWS',lv:p.severity==='Extreme'?3:2,type:NWS_AR[p.event]||String(p.event),place:String(p.areaDesc||'').slice(0,90),lat,lon,t:Date.parse(p.sent)||null,txt:[p.headline,p.description,p.instruction].filter(Boolean).join('\n\n'),url:''};}));
 }).catch(()=>{});
+// ترجمة تلقائية للعربي
+async function toAr(txt){txt=String(txt||'').trim();if(!txt)return '';
+  if((txt.match(/[\u0600-\u06FF]/g)||[]).length>txt.length*0.3)return txt;
+  try{const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ar&dt=t&q='+encodeURIComponent(txt.slice(0,4500)));const j=await r.json();const out=(j[0]||[]).map(x=>x[0]).join('');if(out)return out;}catch(e){}
+  const parts=[];let cur='';txt.split(/(?<=[.!?\n])\s+/).forEach(s=>{if((cur+' '+s).length>450){if(cur)parts.push(cur);cur=s.slice(0,450);}else cur=cur?cur+' '+s:s;});if(cur)parts.push(cur);
+  const res=[];for(const p of parts.slice(0,8)){const r=await fetch('https://api.mymemory.translated.net/get?langpair=en|ar&q='+encodeURIComponent(p));const j=await r.json();res.push(j.responseData&&j.responseData.translatedText||p);}
+  if(!res.length)throw new Error('tr');return res.join('\n');}
+function eventNews(qe,id){const el=()=>$(id);if(!qe){if(el())el().innerHTML='<p class="note">ما فيه أخبار مرتبطة.</p>';return;}
+  gget('https://api.gdeltproject.org/api/v2/doc/doc?query='+encodeURIComponent(qe)+'&mode=artlist&maxrecords=12&sort=datedesc&timespan=3d&format=json').then(j=>{
+    const seen=new Set();const list=(j.articles||[]).filter(x=>/^https?:\/\//.test(x.url)&&x.title&&!seen.has(x.title)&&seen.add(x.title)).slice(0,10);
+    const draw=tl=>{if(!el())return;el().innerHTML=list.length?list.map((x,k)=>`<a href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(tl[k]||x.title)}</b><small>${esc(x.domain||'')} · ${esc(fmtT(gd(x.seendate)))}</small></a>`).join(''):'<p class="note">ما لقينا أخبار عن هذا الحدث خلال آخر ٣ أيام.</p>';};
+    draw([]);if(list.length)toAr(list.map(x=>x.title.replace(/\n/g,' ')).join('\n')).then(ar=>draw(ar.split('\n'))).catch(()=>{});
+  }).catch(()=>{if(el())el().innerHTML='<p class="note">تعذّر جلب الأخبار الحين.</p>';});}
+function openQuake(i){const q=S.quakes[i];if(!q)return;closeWall();cur='quake';document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('on'));
+  body.innerHTML=`<h2>🌍 زلزال بقوة ${esc(q.m.toFixed(1))}</h2><p>${esc(q.n)}</p><p class="note">${q.t?esc(fmtT(q.t))+' · ':''}المصدر: USGS</p><button class="nbtn alt" data-zl="${q.lat},${q.lon}">🛰️ قرّب على المكان</button><h3>📰 أخبار عن نفس الحدث</h3><div class="news" id="evNews"><div class="spin">جارٍ البحث عن أخبار…</div></div>`;
+  sheet.classList.add('open');sheet.scrollTop=0;$('info').classList.remove('show');flyTo(q.lat,q.lon,5);eventNews(q.qe,'evNews');}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-qn]');if(b)openQuake(+b.dataset.qn);});
 const HIGH=['قتلى','مقتل','قتيل','مجزرة','عاجل','انفجار','صواريخ','إصابات'];
 function warAlerts(){
   const q='("صفارات الإنذار" OR غارة OR غارات OR قصف OR صاروخ OR صواريخ OR مسيرة OR اشتباكات OR انفجار) sourcelang:arabic';
@@ -392,7 +478,7 @@ warAlerts();setInterval(warAlerts,5*60*1000);
 
 // ================= الزلازل والأسعار والمحطة =================
 fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson').then(r=>r.json()).then(j=>{
-  const q=(j.features||[]).map(f=>({lon:+f.geometry.coordinates[0],lat:+f.geometry.coordinates[1],m:+f.properties.mag||0,n:String(f.properties.place||''),t:+f.properties.time})).filter(q=>isFinite(q.lat)&&isFinite(q.lon));
+  const q=(j.features||[]).map(f=>({qe:'earthquake "'+String(f.properties.place||'').split(',').pop().replace(/^.* of /,'').trim()+'"',lon:+f.geometry.coordinates[0],lat:+f.geometry.coordinates[1],m:+f.properties.mag||0,n:String(f.properties.place||''),t:+f.properties.time})).filter(q=>isFinite(q.lat)&&isFinite(q.lon));
   if(q.length){S.quakes=q;S.live=true;stats();setQuakes();}}).catch(()=>{});
 function mkFetch(){fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd,sar&include_24hr_change=true').then(r=>r.json()).then(j=>{if(j.bitcoin){S.mk=j;if(cur==='feed')open('feed');}}).catch(()=>{});}
 mkFetch();setInterval(mkFetch,120000);
@@ -405,7 +491,8 @@ setInterval(issFetch,5000);
 
 function stats(){$('stats').innerHTML=`<div class="stat"><b>${CONFLICTS.length}</b>نزاع</div><div class="stat"><b>${S.quakes.length}</b>${S.live?'زلزال اليوم':'زلزال (عينة)'}</div><div class="stat"><b>${S.alerts.length}</b>${S.aLive?'إنذار نشط':'إنذار (أمثلة)'}</div><div class="stat"><b>${SCREENS.length}</b>شاشات</div>`;}
 stats();$('wallN').textContent=S.wall.length;
-if(map)map.on('load',()=>{buildMarkers();issFetch();spin();});
+if(map)map.on('load',()=>{buildMarkers();issFetch();spin();spStep(100,'جاهز');});
+else spStep(100);
 }
 </script>
 </body>
