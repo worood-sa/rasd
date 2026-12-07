@@ -52,7 +52,7 @@ b,p,small,a,h2,h3{overflow-wrap:anywhere}
 </style>
 <div class="splash" id="splash" aria-label="جارٍ التحميل">
   <i class="cn c1"></i><i class="cn c2"></i><i class="cn c3"></i><i class="cn c4"></i>
-  <span class="ver">V 2.1</span>
+  <span class="ver">V 2.3</span>
   <div class="box">
     <svg class="orb" viewBox="0 0 240 240" aria-hidden="true">
       <defs><linearGradient id="swg" x1="0" x2="1"><stop offset="0" stop-color="#c9a84a" stop-opacity="0"/><stop offset="1" stop-color="#c9a84a" stop-opacity=".45"/></linearGradient></defs>
@@ -91,7 +91,7 @@ b,p,small,a,h2,h3{overflow-wrap:anywhere}
 .err{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:var(--mute);z-index:4}
 </style>
 <div id="map" aria-label="خريطة العالم بصور الأقمار الصناعية"></div>
-<div class="err" id="err">تعذّر تحميل الخريطة. تأكدي من الاتصال وحدّثي الصفحة.</div>
+<div class="err" id="err">تعذّر تحميل الخريطة. تحقق من الاتصال ثم أعد تحميل الصفحة.</div>
 <header class="top">
   <div class="brand">
     <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="#c9a84a" stroke-width="2"/><circle cx="24" cy="24" r="13" fill="none" stroke="#c9a84a" stroke-opacity=".5"/><path d="M24 24 L24 3 A21 21 0 0 1 42 14 Z" fill="#c9a84a" fill-opacity=".35"/><circle cx="33" cy="15" r="3" fill="#ff4d5e"/><circle cx="24" cy="24" r="2.5" fill="#c9a84a"/></svg>
@@ -102,13 +102,14 @@ b,p,small,a,h2,h3{overflow-wrap:anywhere}
 <div class="stats" id="stats"></div>
 <div class="side">
   <button class="wallbtn" id="wallBtn" aria-label="جدار الشاشات">📺<em id="wallN">0</em></button>
+  <button class="nearbtn" id="nearBtn" aria-label="قريب مني">◎</button>
   <button id="spinBtn" aria-label="تدوير">🌐</button>
   <button id="zin" aria-label="تكبير">+</button>
   <button id="zout" aria-label="تصغير">−</button>
 </div>
 
 <style>
-.mk-c{position:relative;width:26px;height:26px;cursor:pointer}
+.mk-c{width:26px;height:26px;cursor:pointer}
 .mk-c::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--red);animation:ring 2s infinite}
 .mk-c span{position:absolute;inset:3px;display:grid;place-items:center;font-size:14px;filter:drop-shadow(0 0 6px #ff4d5e)}
 .mk-c b{position:absolute;top:26px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:#ffd0d5;text-shadow:0 0 4px #000,0 0 4px #000;pointer-events:none}
@@ -151,9 +152,9 @@ b,p,small,a,h2,h3{overflow-wrap:anywhere}
 <section class="wall" id="wall" aria-label="جدار الشاشات">
   <div class="wh"><b>SCREEN WALL</b><span id="wCount">0/4</span><span class="sp"></span><span class="rec">LIVE</span><span id="wClock"></span><button id="wLayout" aria-label="تبديل العرض">▦</button><button class="x" id="wX" aria-label="إغلاق">✕</button></div>
   <div class="grid" id="grid"></div>
-  <div class="empty" id="wEmpty">اضغطي على أي شاشة في الخريطة أو اختاري قناة من تحت</div>
+  <div class="empty" id="wEmpty">اضغط على أي شاشة في الخريطة، أو اختر قناة من القائمة أدناه</div>
   <div class="wf" id="wf"></div>
-  <p class="wn">إذا ظهرت داخل الشاشة رسالة «الفيديو غير متاح» فالقناة أوقفت بثها مؤقتًا: جرّبي ↻ لإعادة التحميل أو ↗ لفتحها في يوتيوب.</p>
+  <p class="wn">إذا ظهرت داخل الشاشة رسالة «الفيديو غير متاح» فقد أوقفت القناة بثها مؤقتًا: اضغط ↻ لإعادة التحميل أو ↗ لفتحها في يوتيوب.</p>
 </section>
 
 <style>
@@ -212,13 +213,56 @@ b,p,small,a,h2,h3{overflow-wrap:anywhere}
 .net{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--mute);margin:2px 0 8px}
 .net .ok{color:#3ff0a0}.net .bad{color:var(--red)}.net small{flex-basis:100%}
 .fav:focus-visible,.tools button:focus-visible,.chips button:focus-visible,.chips select:focus-visible,.nbtn:focus-visible,.upd:focus-visible{outline:2px solid var(--edge);outline-offset:2px}
+/* ===== قريب مني ===== */
+.side .nearbtn{border-color:var(--edge);color:var(--edge)}
+.mk-me{width:18px;height:18px;border-radius:50%;background:var(--edge);border:3px solid #fff;box-shadow:0 0 0 6px rgba(95,225,255,.25),0 0 18px var(--edge);cursor:pointer}
+.hero{border:1px solid rgba(95,225,255,.35);background:linear-gradient(160deg,rgba(95,225,255,.10),rgba(201,168,74,.07));border-radius:18px;padding:18px 16px;text-align:center;margin:6px 0 10px}
+.hero .ic{font-size:38px;line-height:1.1}
+.hero b{display:block;font-size:19px;margin:8px 0 4px}
+.hero p{margin:0 0 6px;color:#c4cfea;font-size:14px}
+.hero select{width:100%;min-height:44px;margin-top:10px;border-radius:12px;border:1px solid var(--line);background:#0b1328;padding:8px 12px;font-size:15px}
+.verdict{display:flex;gap:12px;align-items:center;border-radius:14px;padding:12px 14px;margin:8px 0;border:1px solid;font-weight:600}
+.verdict i{font-style:normal;font-size:24px;flex:none}
+.verdict small{display:block;font-weight:400;color:#c4cfea;font-size:13px}
+.verdict.ok{border-color:rgba(63,240,160,.45);background:rgba(63,240,160,.08);color:#9ff5cf}
+.verdict.warn{border-color:rgba(255,154,60,.5);background:rgba(255,154,60,.09);color:#ffc890}
+.verdict.bad{border-color:rgba(255,77,94,.55);background:rgba(255,77,94,.10);color:#ffd0d5}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.tiles div{background:#0b1328;border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.tiles b{display:block;font:600 20px var(--mono);color:var(--edge);direction:ltr}
+.tiles small{color:var(--mute);font-size:12px;line-height:1.4;display:block}
+.dist{display:inline-block;font-size:12px;font-weight:400;color:var(--edge);background:rgba(95,225,255,.10);border-radius:999px;padding:2px 10px;margin-top:6px}
+/* ===== إرشادات السلامة ===== */
+.two .wide{grid-column:1/-1}
+.nbtn.gd{border-color:rgba(201,168,74,.5);background:rgba(201,168,74,.10);color:#ffe9b0}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px;margin:8px 0 4px}
+.ggrid button{display:flex;align-items:center;gap:8px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);padding:8px 12px;font-size:14px;line-height:1.35;cursor:pointer;text-align:start}
+.ggrid button i{font-style:normal;font-size:20px;flex:none}
+.ggrid button.on{border-color:var(--gold);color:var(--gold)}
+.ggrid button:focus-visible,.hero select:focus-visible,.sel:focus-visible{outline:2px solid var(--edge);outline-offset:2px}
+.gphase{border:1px solid var(--line);border-inline-start:4px solid var(--c);border-radius:14px;background:#0b1328;padding:12px 14px;margin:10px 0}
+.gphase h4{margin:0 0 4px;font-size:16px;color:var(--c)}
+.gphase ol{margin:0;padding:0;list-style:none;counter-reset:s}
+.gphase li{counter-increment:s;position:relative;padding:7px 0;padding-inline-start:34px;font-size:15px;line-height:1.65}
+.gphase li::before{content:counter(s);position:absolute;inset-inline-start:0;top:9px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--mono);color:#0b1022;background:var(--c)}
+/* ===== التنبيه الفوري ===== */
+.flash{position:fixed;top:calc(max(12px,env(safe-area-inset-top)) + 56px);inset-inline:12px;max-width:520px;margin-inline:auto;z-index:40;background:rgba(26,9,15,.97);border:1px solid var(--red);border-radius:16px;padding:12px 14px;box-shadow:0 0 0 4px rgba(255,77,94,.15),0 14px 40px rgba(0,0,0,.6);transform:translateY(-160%);opacity:0;visibility:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .3s,visibility .4s}
+.flash.show{transform:none;opacity:1;visibility:visible}
+.flash .k{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--red);padding-inline-end:36px}
+.flash .k::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);animation:bl 1s infinite}
+.flash .k em{font-style:normal;color:var(--edge);border:1px solid rgba(95,225,255,.4);border-radius:999px;padding:0 8px}
+.flash b{display:block;font-size:18px;margin-top:4px}
+.flash p{margin:2px 0 0;color:#e6c9cd;font-size:14px}
+.flash .x{position:absolute;top:2px;inset-inline-end:4px;width:42px;height:42px;background:none;border:0;font-size:22px;color:var(--mute);cursor:pointer}
+.sel{min-height:40px;max-width:46%;border-radius:10px;border:1px solid var(--line);background:#0b1328;padding:6px 10px;font-size:14px}
+.tools button{flex:1 1 calc(50% - 6px)}
 .toast{position:fixed;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 104px);transform:translate(-50%,-12px);max-width:calc(100vw - 32px);background:#141a2e;border:1px solid var(--gold);color:#ffd97a;padding:9px 18px;border-radius:999px;font-size:14px;font-weight:600;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:60}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (min-width:860px){
  .sheet{inset-inline:12px auto;width:min(480px,44vw);bottom:calc(72px + env(safe-area-inset-bottom));max-height:calc(100vh - 200px);max-height:calc(100dvh - 200px);border:1px solid var(--line);border-radius:18px;padding-bottom:16px;transform:translateY(calc(100% + 110px))}
 }
 </style>
-<section class="sheet" id="sheet" aria-live="polite"><div class="grab"></div><button class="upd" id="upd" hidden>⟳ تحديث متاح · اضغطي لعرضه</button><div id="sheetBody"></div></section>
+<section class="sheet" id="sheet" aria-live="polite"><div class="grab"></div><button class="upd" id="upd" hidden>⟳ تحديث متاح · اضغط لعرضه</button><div id="sheetBody"></div></section>
 
 <style>
 .nav{position:fixed;bottom:0;inset-inline:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));background:rgba(6,10,22,.97);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:9}
@@ -235,6 +279,7 @@ b,p,small,a,h2,h3{overflow-wrap:anywhere}
 .info .x{position:absolute;top:6px;inset-inline-end:8px;background:none;border:0;font-size:22px;color:var(--mute);cursor:pointer;width:44px;height:44px}
 </style>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="flash" id="flash" role="alert"><button class="x" data-flash="x" aria-label="إغلاق">×</button><div id="flashBody"></div></div>
 <div class="info" id="info"><button class="x" id="infoX" aria-label="إغلاق">×</button><div id="infoBody"></div></div>
 <nav class="nav" id="nav">
   <button data-v="layers"><svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="m2 13 10 5 10-5"/><path d="m2 17.5 10 5 10-5"/></svg>الطبقات</button>
@@ -325,12 +370,15 @@ const S={auto:true,layers:{conf:true,quake:true,route:true,choke:true,alert:true
   feed:null,mk:null,iss:null,issTrail:[],quakes:SAMPLE_Q,live:false,
   al:{gdacs:[],nws:[],war:[]},alerts:SAMPLE_A,aLive:false,   // كل مصدر إنذارات في خانته
   net:{gdacs:0,nws:0,gdelt:0,usgs:0},                        // 0 جارٍ · 1 يعمل · -1 تعذّر
-  wall:[],one:false,favs:[]};
+  wall:[],one:false,favs:[],
+  ntf:{on:true,snd:true,sys:false,mag:6},loc:null};                 // إعدادات التنبيه · موقع المستخدم (اختياري)
 const FF={q:'',hi:false,c:''};                               // فلاتر الموجز
 try{const s=JSON.parse(localStorage.getItem('rasd2')||'null');if(s){Object.assign(S.layers,s.layers||{});S.auto=s.auto!==false;
   if(Array.isArray(s.wall))S.wall=s.wall.filter(i=>SCREENS[i]).slice(0,4);
-  if(Array.isArray(s.favs))S.favs=s.favs.filter(f=>f&&typeof f.key==='string'&&typeof f.t==='string').slice(0,100);}}catch(e){}
-const save=()=>{try{localStorage.setItem('rasd2',JSON.stringify({layers:S.layers,auto:S.auto,wall:S.wall,favs:S.favs}));}catch(e){}};
+  if(Array.isArray(s.favs))S.favs=s.favs.filter(f=>f&&typeof f.key==='string'&&typeof f.t==='string').slice(0,100);
+  if(s.ntf&&typeof s.ntf==='object')S.ntf={on:s.ntf.on!==false,snd:s.ntf.snd!==false,sys:!!s.ntf.sys,mag:[5,6,7].includes(+s.ntf.mag)?+s.ntf.mag:6};
+  if(s.loc&&isFinite(s.loc.lat)&&isFinite(s.loc.lon))S.loc={lat:+s.loc.lat,lon:+s.loc.lon,n:String(s.loc.n||'').slice(0,60)};}}catch(e){}
+const save=()=>{try{localStorage.setItem('rasd2',JSON.stringify({layers:S.layers,auto:S.auto,wall:S.wall,favs:S.favs,ntf:S.ntf,loc:S.loc}));}catch(e){}};
 
 // ================= أدوات عامة =================
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -477,7 +525,7 @@ wall.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
   else if(w==='au'){setAudio(i);renderWall();}
   else if(w==='rl'){loadTile(i);}
   else if(w==='go'){const s=SCREENS[i];flyTo(s.lat,s.lon,12);}});
-window.addEventListener('online',()=>{toast('رجع الاتصال، جارٍ التحديث');TILES.forEach((t,i)=>{if(!t.ok)loadTile(i);});refreshAll();});
+window.addEventListener('online',()=>{toast('عاد الاتصال، جارٍ التحديث');TILES.forEach((t,i)=>{if(!t.ok)loadTile(i);});refreshAll();});
 window.addEventListener('offline',()=>toast('انقطع الاتصال، تُعرض آخر بيانات وصلت'));
 setInterval(()=>{const t=utc();$('clock').textContent=t;$('wClock').textContent=t;},1000);
 
@@ -523,19 +571,19 @@ const SUM={
   i:o=>`محطة الفضاء الدولية — ارتفاع ${Math.round(o.alt)} كم — سرعة ${Math.round(o.vel)} كم/س`};
 const summary=o=>SUM[o.id[0]](o).trim()+`\nالإحداثيات: ${coord(o.lat,o.lon)}\nعبر مرصد رَصد`;
 function tools(o){const k=o.id[0];
-  return `<div class="tools"><button data-cp="${esc(coord(o.lat,o.lon))}">📍 نسخ الإحداثيات</button><button data-cps="${esc(o.id)}">📋 نسخ الملخص</button>${SNAP[k]?favBtn(SNAP[k](o)):''}</div>`;}
+  return `<div class="tools"><button data-cp="${esc(coord(o.lat,o.lon))}">📍 نسخ الإحداثيات</button><button data-cps="${esc(o.id)}">📋 نسخ الملخص</button>${k!=='i'?`<button data-share="${esc(o.id)}">📤 مشاركة الحدث</button>`:''}${SNAP[k]?favBtn(SNAP[k](o)):''}</div>`;}
 const zl=(o,z)=>`data-zl="${o.lat},${o.lon},${z}"`;
 
 // ================= البطاقة =================
 function show(o){const k=o.id[0];let h;
   if(k==='i')h=`<b>🛰️ محطة الفضاء الدولية</b><p>فوق النقطة ${o.lat.toFixed(2)}°، ${o.lon.toFixed(2)}° · ارتفاع ${Math.round(o.alt)} كم · سرعة ${Math.round(o.vel).toLocaleString('en')} كم/س</p>`;
-  else if(k==='w')h=`<span class="lvl">${esc(o.l)}</span><b>⚠ ${esc(o.n)}</b><p>${esc(o.d)}</p><div class="two">${followBtn(o)}${wallBtnH}<button class="nbtn alt" data-news="${o.id}">📰 الأخبار</button><button class="nbtn alt" ${zl(o,8)}>🛰️ قرّب</button></div>`;
-  else if(k==='c')h=`<b>◆ ${esc(o.n)}</b><p>${esc(o.d)}</p><button class="nbtn alt" ${zl(o,9)}>🛰️ قرّب على المضيق</button>`;
-  else if(k==='a')h=`<span class="lvl" style="color:${ACOL[o.lv]}">${ALV[o.lv]}</span><b>${o.war?'⚔️':'🚨'} ${esc(o.type)}</b><p>${esc(o.place)}${o.t?' · '+esc(fmtT(o.t)):''}</p><div class="two">${followBtn(o)}${wallBtnH}<button class="nbtn alt" data-alert="${esc(o.id)}">${o.war?'📰 شوف الأخبار':'📄 نص الإنذار والأخبار'}</button><button class="nbtn alt" ${zl(o,7)}>🛰️ قرّب</button></div>`;
-  else h=`<span class="lvl m">قوة ${esc(o.m.toFixed(1))}</span><b>🌍 زلزال</b><p>${esc(o.n)}${o.t?' · '+esc(fmtT(o.t)):''}</p><div class="two">${followBtn(o)}${wallBtnH}<button class="nbtn alt" data-qn="${esc(o.id)}">📰 أخبار الزلزال</button><button class="nbtn alt" ${zl(o,9)}>🛰️ قرّب</button></div>`;
-  $('infoBody').innerHTML=h+tools(o);$('info').classList.add('show');$('info').scrollTop=0;}
+  else if(k==='w')h=`<span class="lvl">${esc(o.l)}</span><b>⚠ ${esc(o.n)}</b><p>${esc(o.d)}</p><div class="two">${followBtn(o)}${wallBtnH}<button class="nbtn alt" data-news="${o.id}">📰 الأخبار</button><button class="nbtn alt" ${zl(o,8)}>🛰️ تقريب</button>${guideBtn(o)}</div>`;
+  else if(k==='c')h=`<b>◆ ${esc(o.n)}</b><p>${esc(o.d)}</p><button class="nbtn alt" ${zl(o,9)}>🛰️ تقريب على المضيق</button>`;
+  else if(k==='a')h=`<span class="lvl" style="color:${ACOL[o.lv]}">${ALV[o.lv]}</span><b>${o.war?'⚔️':'🚨'} ${esc(o.type)}</b><p>${esc(o.place)}${o.t?' · '+esc(fmtT(o.t)):''}</p><div class="two">${followBtn(o)}${wallBtnH}<button class="nbtn alt" data-alert="${esc(o.id)}">${o.war?'📰 عرض الأخبار':'📄 نص الإنذار والأخبار'}</button><button class="nbtn alt" ${zl(o,7)}>🛰️ تقريب</button>${guideBtn(o)}</div>`;
+  else h=`<span class="lvl m">قوة ${esc(o.m.toFixed(1))}</span><b>🌍 زلزال</b><p>${esc(o.n)}${o.t?' · '+esc(fmtT(o.t)):''}</p><div class="two">${followBtn(o)}${wallBtnH}<button class="nbtn alt" data-qn="${esc(o.id)}">📰 أخبار الزلزال</button><button class="nbtn alt" ${zl(o,9)}>🛰️ تقريب</button>${guideBtn(o)}</div>`;
+  $('infoBody').innerHTML=h+distChip(o)+tools(o);$('info').classList.add('show');$('info').scrollTop=0;}
 function showSaved(f){   // عنصر محفوظ لم يعد ضمن البيانات النشطة
-  $('infoBody').innerHTML=`<b>⭐ ${esc(f.t)}</b><p>${esc(f.s||'')}</p><p class="note">محفوظ عندك، لكنه لم يعد ضمن البيانات النشطة الآن.</p><div class="tools"><button data-cp="${esc(coord(f.lat,f.lon))}">📍 نسخ الإحداثيات</button>${favBtn(f)}</div>`;
+  $('infoBody').innerHTML=`<b>⭐ ${esc(f.t)}</b><p>${esc(f.s||'')}</p><p class="note">هذا العنصر محفوظ لديك، لكنه لم يعد ضمن البيانات النشطة الآن.</p><div class="tools"><button data-cp="${esc(coord(f.lat,f.lon))}">📍 نسخ الإحداثيات</button>${favBtn(f)}</div>`;
   $('info').classList.add('show');}
 $('infoX').onclick=()=>$('info').classList.remove('show');
 
@@ -555,37 +603,44 @@ function drawFeed(){const el=$('feedList');if(!el)return;
   if(!S.feed){el.innerHTML='<div class="spin">جارٍ التحميل…</div>';$('feedN').textContent='';return;}
   const r=feedFiltered();$('feedN').textContent=r.length===S.feed.length?r.length:r.length+' / '+S.feed.length;
   el.innerHTML=r.length?r.slice(0,80).map(feedItem).join('')
-    :S.feed.length?'<p class="note">ما فيه عناوين تطابق البحث أو الفلتر.</p><button class="nbtn alt" data-ff="clear">مسح البحث والفلاتر</button>'
-    :'<p class="note">ما فيه أخبار جديدة الحين.</p>';}
+    :S.feed.length?'<p class="note">لا توجد عناوين تطابق البحث أو التصفية.</p><button class="nbtn alt" data-ff="clear">مسح البحث والتصفية</button>'
+    :'<p class="note">لا توجد أخبار جديدة الآن.</p>';}
 const ALLP=[...PLACES.map((p,i)=>{const city=(i>0&&i<13)||p[0]==='دبي';return {n:p[0],lat:p[1],lon:p[2],t:city?'مدينة':'دولة',z:city?10:4};}),
   ...CONFLICTS.map(c=>({n:c.n,lat:c.lat,lon:c.lon,t:'نزاع',z:5})),...CHOKE.map(c=>({n:c.n,lat:c.lat,lon:c.lon,t:'مضيق',z:8}))];
 function renderRes(s){const nz=x=>norm(x).replace(/^ال/,'').replace(/\s+ال/g,' '),k=nz(s);const r=s?ALLP.filter(p=>nz(p.n).includes(k)):ALLP.slice(0,12);
-  $('res').innerHTML=r.length?r.slice(0,30).map(p=>cardRow(`<button class="card" data-zl="${p.lat},${p.lon},${p.z}"><b>${esc(p.n)}</b><p>${esc(p.t)}</p></button>`,SNAP.p(p))).join(''):'<p class="note">ما لقينا نتيجة، جرّبي اسم ثاني.</p>';}
+  $('res').innerHTML=r.length?r.slice(0,30).map(p=>cardRow(`<button class="card" data-zl="${p.lat},${p.lon},${p.z}"><b>${esc(p.n)}</b><p>${esc(p.t)}</p></button>`,SNAP.p(p))).join(''):'<p class="note">لم نعثر على نتيجة. جرّب اسمًا آخر.</p>';}
 
 const V={
  feed:()=>`<h2>⚡ الموجز المباشر <span class="lvl m" id="feedN" style="float:none"></span></h2><div class="mk" id="mkBox">${mkCells()}</div>
-  <div class="fbar"><input id="fq" type="search" placeholder="ابحثي في العناوين أو المصادر…" value="${esc(FF.q)}" autocomplete="off" aria-label="بحث في الموجز">
-  <div class="chips" role="group" aria-label="فلترة الموجز"><button data-ff="all">الكل</button><button data-ff="hi">🔴 عاجل فقط</button>
+  <div class="fbar"><input id="fq" type="search" placeholder="ابحث في العناوين أو المصادر…" value="${esc(FF.q)}" autocomplete="off" aria-label="بحث في الموجز">
+  <div class="chips" role="group" aria-label="تصفية الموجز"><button data-ff="all">الكل</button><button data-ff="hi">🔴 عاجل فقط</button>
   <select id="fc" aria-label="منطقة النزاع"><option value="">كل مناطق النزاع</option>${CONFLICTS.map((c,i)=>{const n=(S.feed||[]).filter(x=>x.c===i).length;return `<option value="${i}"${FF.c===String(i)?' selected':''}>${esc(c.n)}${n?' ('+n+')':''}</option>`;}).join('')}</select></div></div>
   <div class="feed" id="feedList"></div>`,
- layers:()=>`<h2>الطبقات</h2>${[['conf','مناطق النزاع','#ff4d5e',CONFLICTS.length+' منطقة'],['tv','شاشات البث','#5fe1ff',SCREENS.length+' قنوات مباشرة'],['alert','الإنذارات','#ff3c5a',S.aLive?'إنذارات رسمية مباشرة':'أمثلة توضيحية'],['quake','الزلازل','#ff9a3c',S.live?'مباشرة من USGS':'عينة'],['iss','محطة الفضاء الدولية','#ffd97a','موقعها الآن ومسارها'],['route','الممرات البحرية','#7fc4ff',ROUTES.length+' مسارات'],['choke','المضائق الحيوية','#ffc65c',CHOKE.length+' مضائق'],['lbl','أسماء المدن والحدود','#c4cfea','فوق صور الأقمار الصناعية']].map(([k,n,c,s])=>`<label class="row"><span><i class="dot" style="background:${c}"></i>${n}<small>${s}</small></span><input type="checkbox" class="sw" data-l="${k}" ${S.layers[k]?'checked':''}></label>`).join('')}`,
- intel:()=>`<h2>التقارير</h2><h3>مناطق النزاع</h3>${CONFLICTS.map(c=>cardRow(`<button class="card" data-show="${c.id}"><span class="lvl">${esc(c.l)}</span><b>${esc(c.n)}</b><p>${esc(c.d)}</p></button>`,SNAP.w(c))+`<div class="two" style="margin:-2px 0 10px">${wallBtnH}<button class="nbtn alt" data-news="${c.id}">📰 الأخبار</button></div>`).join('')}
+ layers:()=>`<h2>الطبقات</h2>${[['conf','مناطق النزاع','#ff4d5e',CONFLICTS.length+' منطقة'],['tv','شاشات البث','#5fe1ff',SCREENS.length+' قنوات مباشرة'],['alert','الإنذارات','#ff3c5a',S.aLive?'إنذارات رسمية مباشرة':'أمثلة توضيحية'],['quake','الزلازل','#ff9a3c',S.live?'مباشرة من USGS':'عينة'],['iss','محطة الفضاء الدولية','#ffd97a','موقعها الآن ومسارها'],['route','الممرات البحرية','#7fc4ff',ROUTES.length+' مسارات'],['choke','المضائق الحيوية','#ffc65c',CHOKE.length+' مضائق'],['lbl','أسماء المدن والحدود','#c4cfea','فوق صور الأقمار الصناعية']].map(([k,n,c,s])=>`<label class="row"><span><i class="dot" style="background:${c}"></i>${n}<small>${s}</small></span><input type="checkbox" class="sw" data-l="${k}" ${S.layers[k]?'checked':''}></label>`).join('')}<h3>التنبيهات الفورية</h3><p class="note">يظهر تنبيه أعلى الشاشة عند وقوع زلزال قوي أو صدور إنذار بدرجة «خطر شديد» والموقع مفتوح${S.loc?'، وعند أي حدث قريب من موقعك':''}.</p>
+  <label class="row"><span>تفعيل التنبيه الفوري<small>داخل الصفحة</small></span><input type="checkbox" class="sw" data-n="on" ${S.ntf.on?'checked':''}></label>
+  <label class="row"><span>صوت التنبيه<small>نغمة قصيرة هادئة</small></span><input type="checkbox" class="sw" data-n="snd" ${S.ntf.snd?'checked':''}></label>
+  <label class="row"><span>إشعارات المتصفح<small>تصلك والتبويب في الخلفية</small></span><input type="checkbox" class="sw" data-n="sys" ${S.ntf.sys?'checked':''}></label>
+  <label class="row"><span>حدّ قوة الزلازل<small>تنبيه عند هذه القوة فأعلى</small></span><select class="sel" data-n="mag" aria-label="حدّ قوة الزلازل">${[5,6,7].map(m=>`<option value="${m}"${S.ntf.mag===m?' selected':''}>${m} درجات فأعلى</option>`).join('')}</select></label>
+  <button class="nbtn alt" data-ntf="test">🔔 تجربة التنبيه</button>`,
+ near:nearView,
+ intel:()=>`<h2>التقارير</h2><h3>إرشادات السلامة</h3>${guideGrid()}<h3>مناطق النزاع</h3>${CONFLICTS.map(c=>cardRow(`<button class="card" data-show="${c.id}"><span class="lvl">${esc(c.l)}</span><b>${esc(c.n)}</b><p>${esc(c.d)}</p></button>`,SNAP.w(c))+`<div class="two" style="margin:-2px 0 10px">${wallBtnH}<button class="nbtn alt" data-news="${c.id}">📰 الأخبار</button></div>`).join('')}
   <h3>أقوى الزلازل ${S.live?'اليوم':'(عينة)'}</h3>${[...S.quakes].sort((a,b)=>b.m-a.m).slice(0,8).map(q=>cardRow(`<button class="card" data-show="${esc(q.id)}"><span class="lvl m">${esc(q.m.toFixed(1))}</span><b>${esc(q.n)}</b>${q.t?`<p>${esc(fmtT(q.t))}</p>`:''}</button>`,SNAP.q(q))).join('')}
   <h3>المضائق الحيوية</h3>${CHOKE.map(c=>cardRow(`<button class="card" data-show="${c.id}"><b>${esc(c.n)}</b><p>${esc(c.d)}</p></button>`,SNAP.c(c))).join('')}`,
- alerts:()=>`<h2>🚨 إنذارات العالم</h2><p class="note">${S.aLive?'إنذارات نشطة الآن، مرتّبة من الأخطر.':'أمثلة توضيحية إلى أن تصل البيانات المباشرة.'}</p><div class="net" id="netLine">${netLine()}</div>${[...S.alerts].sort((a,b)=>b.lv-a.lv||(b.t||0)-(a.t||0)).slice(0,60).map(a=>cardRow(`<button class="card" data-alert="${esc(a.id)}"><span class="lvl" style="color:${ACOL[a.lv]};background:rgba(255,255,255,.06)">${ALV[a.lv]}</span><b>${a.war?'⚔️ ':''}${esc(a.type)}</b><p>${esc(a.place)} · ${esc(a.src)}${a.t?' · '+esc(fmtT(a.t)):''}</p></button>`,SNAP.a(a))).join('')||'<p class="note">ما فيه إنذارات نشطة الحين 👍</p>'}`,
- favs:()=>`<h2>⭐ المحفوظات ${S.favs.length?`<span class="lvl m" style="float:none">${S.favs.length}</span>`:''}</h2>${S.favs.length?'<p class="note">محفوظة في هذا المتصفح فقط. اضغطي ★ لإزالة أي عنصر.</p>'+S.favs.map(f=>cardRow(f.k==='n'&&/^https?:\/\//.test(f.u||'')
+ alerts:()=>`<h2>🚨 إنذارات العالم</h2><p class="note">${S.aLive?'إنذارات نشطة الآن، مرتّبة من الأخطر.':'أمثلة توضيحية ريثما تصل البيانات المباشرة.'}</p><div class="net" id="netLine">${netLine()}</div>${[...S.alerts].sort((a,b)=>b.lv-a.lv||(b.t||0)-(a.t||0)).slice(0,60).map(a=>cardRow(`<button class="card" data-alert="${esc(a.id)}"><span class="lvl" style="color:${ACOL[a.lv]};background:rgba(255,255,255,.06)">${ALV[a.lv]}</span><b>${a.war?'⚔️ ':''}${esc(a.type)}</b><p>${esc(a.place)} · ${esc(a.src)}${a.t?' · '+esc(fmtT(a.t)):''}</p></button>`,SNAP.a(a))).join('')||'<p class="note">لا توجد إنذارات نشطة الآن 👍</p>'}`,
+ favs:()=>`<h2>⭐ المحفوظات ${S.favs.length?`<span class="lvl m" style="float:none">${S.favs.length}</span>`:''}</h2>${S.favs.length?'<p class="note">محفوظة في هذا المتصفح فقط. اضغط ★ لإزالة أي عنصر.</p>'+S.favs.map(f=>cardRow(f.k==='n'&&/^https?:\/\//.test(f.u||'')
    ?`<a class="card" href="${esc(f.u)}" target="_blank" rel="noopener"><b>${FICON.n} ${esc(f.t)}</b><p>${esc(f.s||'')}</p></a>`
    :`<button class="card" data-favo="${esc(f.key)}"><b>${FICON[f.k]||'⭐'} ${esc(f.t)}</b><p>${esc(f.s||'')}</p></button>`,f)).join('')
-  :'<p class="note">ما حفظتي شي للحين. اضغطي ☆ على أي منطقة أو إنذار أو زلزال أو خبر، ويظهر هنا.</p>'}`,
- search:()=>`<h2>بحث</h2><input id="q" type="search" placeholder="اكتبي دولة أو منطقة… مثل: السعودية" autocomplete="off"><div id="res"></div>`,
- about:()=>`<h2>عن رَصد</h2><p>مرصد عالمي تفاعلي بصور الأقمار الصناعية: مناطق النزاع، وشاشات البث المباشر، والإنذارات، والزلازل، والممرات البحرية، ومحطة الفضاء الدولية.</p><h3>مصادر البيانات</h3><p class="note">صور الأقمار الصناعية: Esri World Imagery.<br>الزلازل: هيئة المسح الجيولوجي الأمريكية USGS.<br>الإنذارات: GDACS والأرصاد الأمريكية NWS.<br>الأخبار وتنبيهات الحروب: GDELT، وهي مبنية على الأخبار وليست إنذارات رسمية.<br>البث: قنوات الجزيرة والعربية وسكاي نيوز عربية وBBC عربي وقناة القرآن الكريم على يوتيوب.<br>محطة الفضاء: wheretheiss.at · الأسعار: CoinGecko.<br>الترجمة آلية وقد لا تكون دقيقة دائمًا، والنص الأصلي معروض معها.<br>قائمة النزاعات والممرات مختارة يدويًا، محدّثة حتى ديسمبر 2026.</p><p class="note">مشروع تعليمي من تطوير ورود عواض.</p>`
+  :'<p class="note">لا توجد عناصر محفوظة بعد. اضغط ☆ على أي منطقة أو إنذار أو زلزال أو خبر ليظهر هنا.</p>'}`,
+ search:()=>`<h2>بحث</h2><input id="q" type="search" placeholder="اكتب اسم دولة أو منطقة… مثل: السعودية" autocomplete="off"><div id="res"></div>`,
+ about:()=>`<h2>عن رَصد</h2><p>مرصد عالمي تفاعلي بصور الأقمار الصناعية: مناطق النزاع، وشاشات البث المباشر، والإنذارات، والزلازل، والممرات البحرية، ومحطة الفضاء الدولية.</p><h3>مصادر البيانات</h3><p class="note">صور الأقمار الصناعية: Esri World Imagery.<br>الزلازل: هيئة المسح الجيولوجي الأمريكية USGS.<br>الإنذارات: GDACS والأرصاد الأمريكية NWS.<br>الأخبار وتنبيهات الحروب: GDELT، وعند تعذّره «أخبار جوجل»، وهي مبنية على الأخبار وليست إنذارات رسمية.<br>البث: قنوات الجزيرة والعربية وسكاي نيوز عربية وBBC عربي وقناة القرآن الكريم على يوتيوب.<br>محطة الفضاء: wheretheiss.at · الأسعار: CoinGecko.<br>الترجمة آلية وقد لا تكون دقيقة دائمًا، والنص الأصلي معروض معها.<br>إرشادات السلامة عامة للتوعية، ولا تغني عن تعليمات الجهات الرسمية.<br>ميزة «قريب مني» تحفظ موقعك في متصفحك فقط.<br>قائمة النزاعات والممرات مختارة يدويًا، محدّثة حتى ديسمبر 2026.</p><p class="note">مشروع تعليمي من تطوير ورود عواض.</p>`
 };
 const AFTER={feed:drawFeed,search:()=>{renderRes('');setTimeout(()=>{const q=$('q');if(q)q.focus();},300);}};
 // بصمة البيانات المعروضة: إذا تغيّرت واللوحة مفتوحة تظهر شارة «تحديث متاح» بدل إعادة الرسم
 const SIG={
   feed:()=>S.feed?S.feed.length+'|'+S.feed.slice(0,5).map(x=>x.id).join():'',
   alerts:()=>S.aLive?S.alerts.map(a=>a.id+a.lv).join():'',
-  intel:()=>S.live?S.quakes.length+'|'+(S.quakes[0]?S.quakes[0].id:''):''};
+  intel:()=>S.live?S.quakes.length+'|'+(S.quakes[0]?S.quakes[0].id:''):'',
+  near:()=>S.loc?SIG.intel()+'/'+SIG.alerts():'-'};
 const sheet=$('sheet'),body=$('sheetBody'),upd=$('upd');let cur='radar',shownSig='';
 const navOn=v=>document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
 function render(v,keep){const st=sheet.scrollTop,a=document.activeElement,fid=a&&body.contains(a)?a.id:'';
@@ -604,7 +659,14 @@ upd.onclick=()=>{if(V[cur])render(cur);};
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openView(cur===b.dataset.v&&b.dataset.v!=='radar'?'radar':b.dataset.v);});
 body.addEventListener('change',e=>{const el=e.target;
   if(el.dataset.l){S.layers[el.dataset.l]=el.checked;save();applyLayers();}
-  else if(el.id==='fc'){FF.c=el.value;drawFeed();}});
+  else if(el.id==='fc'){FF.c=el.value;drawFeed();}
+  else if(el.id==='nearSel'&&el.value!==''){const p=PLACES[+el.value];setLoc({lat:p[1],lon:p[2],n:p[0]});}
+  else if(el.dataset.n){const k=el.dataset.n;if(k==='mag')S.ntf.mag=+el.value;else S.ntf[k]=el.checked;
+    if(k==='sys'&&el.checked){
+      if(!window.Notification){S.ntf.sys=false;el.checked=false;toast('المتصفح لا يدعم الإشعارات');}
+      else Notification.requestPermission().then(p=>{if(p!=='granted'){S.ntf.sys=false;el.checked=false;save();toast('لم يُسمح بإشعارات المتصفح');}});}
+    save();}});
+$('nearBtn').onclick=()=>openView(cur==='near'?'radar':'near');
 body.addEventListener('input',e=>{const el=e.target;
   if(el.id==='fq'){FF.q=el.value;drawFeed();}
   else if(el.id==='q')renderRes(el.value.trim());});
@@ -613,8 +675,9 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;
 
 // نقرات الأزرار كلها من مكان واحد
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-fav],[data-cp],[data-cps],[data-wall],[data-zl],[data-pin],[data-news],[data-alert],[data-qn],[data-show],[data-favo],[data-ff]');
+  const b=e.target.closest('[data-fav],[data-cp],[data-cps],[data-wall],[data-zl],[data-pin],[data-news],[data-alert],[data-qn],[data-show],[data-favo],[data-ff],[data-guide],[data-share],[data-near],[data-flash],[data-ntf]');
   if(!b)return;const d=b.dataset;
+  if(b.closest('#flash'))$('flash').classList.remove('show');
   if(d.fav!==undefined){e.preventDefault();toggleFav(d.fav);}
   else if(d.cp!==undefined)copyText(d.cp,'تم نسخ الإحداثيات');
   else if(d.cps!==undefined){const o=REG.get(d.cps);if(o)copyText(summary(o),'تم نسخ الملخص');}
@@ -625,8 +688,137 @@ document.addEventListener('click',e=>{
   else if(d.alert!==undefined)openAlert(REG.get(d.alert));
   else if(d.qn!==undefined)openQuake(REG.get(d.qn));
   else if(d.favo!==undefined){const f=S.favs.find(x=>x.key===d.favo);if(!f)return;const o=REG.get(f.key);openView('radar');flyTo(f.lat,f.lon,f.z||5);if(o)show(o);else if(f.k!=='p')showSaved(f);}
+  else if(d.guide)openGuide(d.guide);
+  else if(d.share!==undefined){const o=REG.get(d.share);if(o)share(o);}
+  else if(d.near){if(d.near==='go')locate();else setLoc(null);}
+  else if(d.ntf){const o=[...S.quakes].sort((x,y)=>y.m-x.m)[0];if(o)flash([o],true);}
   else if(d.ff){if(d.ff==='clear'){FF.q='';FF.hi=false;FF.c='';render('feed');}else{FF.hi=d.ff==='hi';drawFeed();}}
 });
+
+// ================= قريب مني =================
+const RAD=Math.PI/180;
+function distKm(a,b,c,d){const h=Math.sin((c-a)*RAD/2)**2+Math.cos(a*RAD)*Math.cos(c*RAD)*Math.sin((d-b)*RAD/2)**2;return 12742*Math.asin(Math.sqrt(h));}
+const DIRS=['شمال','شمال شرق','شرق','جنوب شرق','جنوب','جنوب غرب','غرب','شمال غرب'];
+function dirTo(a,b,c,d){const y=Math.sin((d-b)*RAD)*Math.cos(c*RAD),x=Math.cos(a*RAD)*Math.sin(c*RAD)-Math.sin(a*RAD)*Math.cos(c*RAD)*Math.cos((d-b)*RAD);
+  return DIRS[Math.round(((Math.atan2(y,x)/RAD+360)%360)/45)%8];}
+const fmtKm=n=>(n<10?n.toFixed(1):Math.round(n).toLocaleString('en'))+' كم';
+const away=o=>S.loc?distKm(S.loc.lat,S.loc.lon,o.lat,o.lon):Infinity;
+const distChip=o=>S.loc?`<span class="dist">📍 يبعد عنك ${fmtKm(away(o))} · ${dirTo(S.loc.lat,S.loc.lon,o.lat,o.lon)}</span>`:'';
+function drawMe(){if(!map)return;if(MK.me){MK.me.remove();MK.me=null;}
+  if(S.loc)MK.me=addMk(mkEl('mk-me','',()=>openView('near')),S.loc.lon,S.loc.lat);}
+function setLoc(loc){S.loc=loc;save();drawMe();if(cur==='near')render('near');if(loc)flyTo(loc.lat,loc.lon,5);}
+function locate(){
+  if(!navigator.geolocation){toast('المتصفح لا يدعم تحديد الموقع. اختر مدينة من القائمة');return;}
+  const b=$('nearGo');if(b){b.disabled=true;b.textContent='جارٍ تحديد الموقع…';}
+  navigator.geolocation.getCurrentPosition(p=>{const lat=p.coords.latitude,lon=p.coords.longitude;
+      const c=ALLP.filter(x=>x.t==='مدينة').map(x=>({x,d:distKm(lat,lon,x.lat,x.lon)})).sort((a,b)=>a.d-b.d)[0];
+      setLoc({lat,lon,n:c&&c.d<120?'قرب '+c.x.n:'موقعك الحالي'});},
+    ()=>{toast('تعذّر تحديد الموقع. اختر مدينة من القائمة');if(cur==='near')render('near');},
+    {enableHighAccuracy:false,timeout:12000,maximumAge:600000});}
+function nearView(){
+  if(!S.loc)return `<h2>📍 قريب مني</h2><div class="hero"><div class="ic">📡</div><b>اعرف ما يحدث حولك</b><p>حدّد موقعك لترى أقرب الزلازل والإنذارات إليك، والمسافة التي تفصلك عنها.</p><button class="nbtn" id="nearGo" data-near="go">📍 تحديد موقعي</button><select id="nearSel" aria-label="اختيار مدينة أو دولة"><option value="">أو اختر مدينة أو دولة…</option>${PLACES.map((p,i)=>`<option value="${i}">${esc(p[0])}</option>`).join('')}</select></div><p class="note">🔒 يُحفظ موقعك في متصفحك فقط، ولا يُرسل إلى أي خادم.</p>`;
+  const L=S.loc,by=list=>list.map(o=>({o,d:away(o)})).sort((a,b)=>a.d-b.d);
+  const qs=by(S.quakes),as=by(S.alerts),cs=by(CONFLICTS);
+  const bad=qs.find(x=>x.d<=300&&x.o.m>=5.5)||as.find(x=>x.d<=300&&x.o.lv===3&&!x.o.war);
+  const warn=qs.find(x=>x.d<=500&&x.o.m>=4)||as.find(x=>x.d<=500&&x.o.lv>=2);
+  const hit=bad||warn,what=hit&&(hit.o.id[0]==='q'?`زلزال بقوة ${hit.o.m.toFixed(1)}`:hit.o.type)+` على بُعد ${fmtKm(hit.d)}`;
+  const verdict=bad?`<div class="verdict bad"><i>🚨</i><span>حدث خطير قريب منك<small>${esc(what)}</small></span></div>`
+    :warn?`<div class="verdict warn"><i>⚠️</i><span>حدث يستحق المتابعة قريب منك<small>${esc(what)}</small></span></div>`
+    :`<div class="verdict ok"><i>✅</i><span>لا توجد أحداث خطرة قريبة منك الآن<small>ضمن 500 كم من موقعك، بحسب البيانات المتاحة</small></span></div>`;
+  const qRow=x=>`<button class="card" data-show="${esc(x.o.id)}"><span class="lvl m">${esc(x.o.m.toFixed(1))}</span><b>${esc(x.o.n)}</b>${x.o.t?`<p>${esc(fmtT(x.o.t))}</p>`:''}${distChip(x.o)}</button>`;
+  const aRow=x=>`<button class="card" data-show="${esc(x.o.id)}"><span class="lvl" style="color:${ACOL[x.o.lv]};background:rgba(255,255,255,.06)">${ALV[x.o.lv]}</span><b>${x.o.war?'⚔️ ':''}${esc(x.o.type)}</b><p>${esc(x.o.place)}</p>${distChip(x.o)}</button>`;
+  const nearA=as.filter(x=>x.d<=1500).slice(0,6);
+  return `<h2>📍 قريب مني</h2><p class="note">${esc(L.n)} · <span dir="ltr">${coord(L.lat,L.lon)}</span>${S.live&&S.aLive?'':' · بيانات توضيحية ريثما تصل البيانات المباشرة'}</p>${verdict}
+  <div class="tiles"><div><b>${qs.length?fmtKm(qs[0].d).replace(' كم',''):'—'}</b><small>كم إلى أقرب زلزال</small></div><div><b>${qs.filter(x=>x.d<=500).length}</b><small>زلزال ضمن 500 كم</small></div><div><b>${as.filter(x=>x.d<=1000).length}</b><small>إنذار ضمن 1000 كم</small></div></div>
+  <div class="two"><button class="nbtn alt" data-zl="${L.lat},${L.lon},6">🛰️ موقعي على الخريطة</button><button class="nbtn alt" data-near="reset">تغيير الموقع</button></div>
+  <h3>أقرب الزلازل</h3>${qs.slice(0,5).map(qRow).join('')||'<p class="note">لا توجد زلازل مسجلة الآن.</p>'}
+  <h3>إنذارات قريبة</h3>${nearA.map(aRow).join('')||'<p class="note">لا توجد إنذارات ضمن 1500 كم من موقعك.</p>'}
+  <h3>أقرب مناطق النزاع</h3>${cs.slice(0,3).map(x=>`<button class="card" data-show="${x.o.id}"><span class="lvl">${esc(x.o.l)}</span><b>${esc(x.o.n)}</b>${distChip(x.o)}</button>`).join('')}
+  <h3>إرشادات السلامة</h3>${guideGrid()}<p class="note">🔒 يُحفظ موقعك في متصفحك فقط، ولا يُرسل إلى أي خادم.</p>`;}
+
+// ================= إرشادات السلامة =================
+const GUIDE={
+ eq:{t:'الزلازل',ic:'🌍',before:['ثبّت الأثاث الثقيل والرفوف بالجدران.','حدّد الأماكن الآمنة في كل غرفة: تحت طاولة متينة أو بجوار جدار داخلي.','جهّز حقيبة طوارئ فيها ماء وطعام ومصباح وأدوية ونسخ من الوثائق.','اتفق مع أسرتك على مكان للالتقاء ووسيلة للتواصل.'],
+  during:['انخفض إلى الأرض، واحتمِ تحت طاولة متينة، وتمسّك بها حتى يتوقف الاهتزاز.','ابتعد عن النوافذ والزجاج وكل ما قد يسقط.','إذا كنت في الخارج فابتعد عن المباني وأعمدة الكهرباء.','إذا كنت في السيارة فتوقف في مكان مكشوف وابقَ داخلها.','لا تستخدم المصعد.'],
+  after:['توقّع هزات ارتدادية وابقَ متيقظًا.','تفقّد نفسك ومن حولك، وقدّم الإسعاف الأولي إن استطعت.','إذا شممت رائحة غاز فأغلق مصدره وافتح النوافذ وغادر المكان.','لا تدخل المباني المتضررة.','إذا كنت قرب الساحل فانتقل إلى مكان مرتفع تحسبًا لتسونامي.']},
+ fl:{t:'السيول والفيضانات',ic:'💧',before:['تابع تحذيرات الأرصاد والدفاع المدني.','اعرف الطرق المؤدية إلى الأماكن المرتفعة.','ارفع الأجهزة والوثائق المهمة عن الأرض.','تجنّب التخييم أو الوقوف في بطون الأودية.'],
+  during:['انتقل فورًا إلى مكان مرتفع.','لا تعبر السيل مشيًا ولا بالسيارة مهما بدا الماء ضحلًا.','ابتعد عن مجاري الأودية والجسور المغمورة.','افصل الكهرباء إذا بدأ الماء يدخل المنزل وكان ذلك آمنًا.'],
+  after:['لا تعد إلى المنطقة حتى تعلن الجهات المختصة أنها آمنة.','تجنّب المياه الراكدة، فقد تكون ملوثة أو مكهربة.','لا تشغّل الأجهزة الكهربائية المبتلة قبل فحصها.','وثّق الأضرار بالصور.']},
+ tc:{t:'الأعاصير المدارية',ic:'🌀',before:['تابع مسار الإعصار من المصادر الرسمية.','ثبّت أو أدخل كل ما قد تحمله الرياح.','جهّز ماء وطعامًا وأدوية تكفي ثلاثة أيام، واشحن هاتفك.','التزم بأمر الإخلاء فور صدوره.'],
+  during:['ابقَ في الداخل بعيدًا عن النوافذ.','الجأ إلى غرفة داخلية في طابق لا يصله الغمر.','لا تخرج عند هدوء الرياح المفاجئ، فقد تكون عين الإعصار.'],
+  after:['احذر الأسلاك الساقطة والمباني المتضررة.','تجنّب المياه الراكدة والطرق المغمورة.','لا تعد إلى منطقتك قبل إعلان الجهات المختصة.']},
+ to:{t:'الأعاصير القمعية',ic:'🌪️',before:['حدّد ملجأ: قبو أو غرفة داخلية بلا نوافذ في الطابق الأرضي.','تابع التحذيرات وفعّل تنبيهات الطوارئ في هاتفك.'],
+  during:['توجّه فورًا إلى الملجأ.','غطِّ رأسك وعنقك بذراعيك أو ببطانية سميكة.','لا تبقَ في سيارة أو منزل متنقل، والجأ إلى مبنى متين.','لا تحتمِ تحت الجسور.'],
+  after:['احذر الحطام والأسلاك وتسرب الغاز.','لا تدخل المباني المتضررة.','ساعد المصابين واطلب الإسعاف.']},
+ ts:{t:'تسونامي',ic:'🌊',before:['اعرف هل منطقتك معرّضة، واحفظ طريق الإخلاء إلى أرض مرتفعة.','تذكّر العلامات الطبيعية: زلزال قوي قرب الساحل، أو انحسار مفاجئ للبحر، أو هدير غير معتاد.'],
+  during:['اتجه فورًا إلى أرض مرتفعة أو إلى الداخل بعيدًا عن الساحل، ولا تنتظر تحذيرًا رسميًا.','إن تعذّر ذلك فاصعد إلى طابق علوي في مبنى متين.','لا تذهب إلى الشاطئ للمشاهدة.'],
+  after:['ابقَ بعيدًا عن الساحل، فالموجات تتوالى ساعات وقد تكون اللاحقة أكبر.','لا تعد حتى تعلن الجهات المختصة زوال الخطر.','تجنّب المياه والحطام.']},
+ vo:{t:'البراكين',ic:'🌋',before:['اعرف مناطق الخطر وطرق الإخلاء.','جهّز كمامات ونظارات واقية.'],
+  during:['التزم بأوامر الإخلاء وابتعد عن الوديان ومجاري الحمم.','عند تساقط الرماد ابقَ في الداخل وأغلق النوافذ والأبواب.','إذا اضطررت للخروج فغطِّ أنفك وفمك وعينيك.'],
+  after:['تجنّب القيادة في الرماد الكثيف.','أزل الرماد عن الأسطح بحذر، فثقله قد يسبب انهيارها.','لا تقترب من المنطقة قبل السماح بذلك.']},
+ wf:{t:'حرائق الغابات',ic:'🔥',before:['أزل الأعشاب الجافة والمواد القابلة للاشتعال من حول المنزل.','جهّز خطة إخلاء وحقيبة طوارئ.'],
+  during:['غادر فور صدور أمر الإخلاء ولا تنتظر.','أغلق النوافذ والأبواب قبل المغادرة.','إذا حاصرك الدخان فانخفض وغطِّ أنفك وفمك بقماش.'],
+  after:['لا تعد قبل السماح بذلك.','احذر الجمر والبؤر المشتعلة والأشجار المتضررة.','تجنّب استنشاق الرماد.']},
+ st:{t:'العواصف الرعدية',ic:'⛈️',before:['أجّل الأنشطة الخارجية عند توقع العواصف.','ثبّت ما قد تحمله الرياح.'],
+  during:['ادخل مبنى أو سيارة مغلقة.','ابتعد عن الأشجار المنفردة والأعمدة والمسطحات المائية.','تجنّب استخدام الأجهزة الموصولة بالكهرباء.'],
+  after:['احذر الأسلاك الساقطة والطرق المغمورة.','انتظر ثلاثين دقيقة بعد آخر رعد قبل الخروج.']},
+ ht:{t:'موجات الحر',ic:'☀️',before:['تابع توقعات الطقس.','تأكد من عمل التكييف أو المراوح.'],
+  during:['اشرب الماء بانتظام حتى لو لم تشعر بالعطش.','تجنّب الخروج وقت الظهيرة والمجهود الشاق.','لا تترك طفلًا أو حيوانًا في سيارة مغلقة.','تفقّد كبار السن والمرضى.'],
+  after:['إذا ظهرت على أحد علامات ضربة الشمس (حرارة مرتفعة، تشوش، جلد حار) فاطلب الإسعاف فورًا.','انقله إلى مكان بارد وبرّد جسمه بالماء.']},
+ ws:{t:'العواصف الشتوية',ic:'❄️',before:['جهّز وسائل تدفئة آمنة وبطانيات ومؤنًا.','تجنّب السفر غير الضروري.'],
+  during:['ابقَ في الداخل وارتدِ طبقات من الملابس.','لا تشغّل المولدات أو المواقد داخل المنزل، تجنبًا للاختناق بأول أكسيد الكربون.','إذا علقت في سيارتك فابقَ فيها، وشغّل المحرك على فترات مع فتح النافذة قليلًا.'],
+  after:['احذر الجليد على الطرق والأسلاك الساقطة.','تفقّد الجيران وكبار السن.']},
+ ds:{t:'العواصف الغبارية',ic:'🌫️',before:['أغلق النوافذ والأبواب بإحكام.','وفّر كمامات، وأدوية الربو لمن يحتاجها.'],
+  during:['ابقَ في الداخل.','إذا كنت تقود فتوقف خارج الطريق وأطفئ الأنوار وانتظر.','غطِّ أنفك وفمك إذا اضطررت للخروج.'],
+  after:['نظّف الغبار بقطعة مبللة.','راجع الطبيب إذا استمر ضيق التنفس.']},
+ war:{t:'القصف وصفارات الإنذار',ic:'🚨',before:['اعرف أقرب ملجأ، أو أكثر الغرف أمانًا: غرفة داخلية بعيدة عن النوافذ.','جهّز حقيبة طوارئ ووثائقك وشاحنًا.'],
+  during:['توجّه فورًا إلى الملجأ عند سماع الصفارات.','إن لم يوجد ملجأ فانبطح أرضًا بعيدًا عن النوافذ وغطِّ رأسك.','لا تقف للتصوير أو المشاهدة.'],
+  after:['لا تغادر الملجأ قبل إعلان انتهاء الخطر.','لا تلمس الأجسام الغريبة أو المخلفات غير المنفجرة، وأبلغ عنها.','تابع التعليمات من المصادر الرسمية فقط.']}};
+const GPH=[['before','قبل الحدث','🧭','var(--edge)'],['during','أثناء الحدث','⚠️','var(--red)'],['after','بعد الحدث','✅','var(--gold)']];
+function guideOf(o){const k=o.id[0];if(k==='q')return 'eq';if(k==='w')return 'war';if(k!=='a')return '';if(o.war)return 'war';
+  const s=(o.en||'')+' '+o.type,T=[['ts',/tsunami|تسونامي/i],['to',/tornado|قمعي/i],['eq',/earthquake|زلزال/i],['fl',/flood|فيضان|سيول/i],['tc',/cyclone|hurricane|tropical|typhoon|مداري|إنذار إعصار/i],['vo',/volcano|بركان/i],['wf',/fire|red flag|حرائق/i],['ht',/heat|حر شديد/i],['ws',/winter|blizzard|ice|cold|شتوي|ثلج|جليد|برد/i],['ds',/dust|غبار/i],['st',/thunder|wind|رعد|رياح/i]];
+  const m=T.find(x=>x[1].test(s));return m?m[0]:'';}
+const guideBtn=o=>{const g=guideOf(o);return g?`<button class="nbtn alt wide gd" data-guide="${g}">🛟 إرشادات السلامة</button>`:'';};
+const guideGrid=on=>`<div class="ggrid">${Object.keys(GUIDE).map(k=>`<button data-guide="${k}"${k===on?' class="on"':''}><i>${GUIDE[k].ic}</i>${GUIDE[k].t}</button>`).join('')}</div>`;
+function openGuide(k){const g=GUIDE[k];if(!g)return;
+  detail('guide','',`<h2>🛟 ${g.t}</h2><p class="note">إرشادات عامة للتوعية. اتبع دائمًا تعليمات الدفاع المدني والجهات الرسمية في بلدك.</p>${GPH.map(([p,n,ic,c])=>`<section class="gphase" style="--c:${c}"><h4>${ic} ${n}</h4><ol>${g[p].map(x=>`<li>${x}</li>`).join('')}</ol></section>`).join('')}<h3>إرشادات أخرى</h3>${guideGrid(k)}`);}
+
+// ================= التنبيه الفوري =================
+// أول تحميل لكل مصدر يسجّل الموجود فقط؛ التنبيه لما يستجدّ بعده
+const SEEN={};
+const nearHit=o=>S.loc&&away(o)<=300;
+const serious=o=>o.id[0]==='q'?(!o.t||Date.now()-o.t<3*36e5)&&(o.m>=S.ntf.mag||(nearHit(o)&&o.m>=4)):!o.war&&(o.lv===3||(nearHit(o)&&o.lv>=2));
+const sev=o=>o.id[0]==='q'?o.m:o.lv+4;
+const titleOf=o=>{const k=o.id[0];return k==='q'?`زلزال بقوة ${o.m.toFixed(1)} — ${o.n}`:k==='a'?`${o.type} — ${o.place}`:o.n;};
+function scanNew(src,list){const first=!SEEN[src],seen=SEEN[src]||(SEEN[src]=new Set()),fresh=list.filter(o=>!seen.has(o.id));
+  fresh.forEach(o=>seen.add(o.id));if(first||!S.ntf.on)return;
+  const hits=fresh.filter(serious).sort((a,b)=>sev(b)-sev(a));if(hits.length)flash(hits);}
+let actx=null,flashT=0;
+function beep(){if(!S.ntf.snd)return;
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+    [880,660].forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*.24;o.type='sine';o.frequency.value=f;
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.22);
+      o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.24);});}catch(e){}}
+function flash(hits,test){const o=hits[0],q=o.id[0]==='q',g=guideOf(o);
+  $('flashBody').innerHTML=`<div class="k">${test?'تجربة التنبيه':'تنبيه فوري'}${nearHit(o)?'<em>قريب منك</em>':''}</div><b>${q?'🌍 زلزال بقوة '+esc(o.m.toFixed(1)):'🚨 '+esc(o.type)+' · '+ALV[o.lv]}</b><p>${esc(q?o.n:o.place)}${o.t?' · '+esc(fmtT(o.t)):''}${hits.length>1?' · ومعه '+(hits.length-1)+' أحداث أخرى':''}</p><div class="two"><button class="nbtn" data-show="${esc(o.id)}">عرض التفاصيل</button>${g?`<button class="nbtn alt gd" data-guide="${g}">🛟 إرشادات السلامة</button>`:'<button class="nbtn alt" data-flash="x">إغلاق</button>'}</div>`;
+  $('flash').classList.add('show');beep();clearTimeout(flashT);flashT=setTimeout(()=>$('flash').classList.remove('show'),25000);   // يختفي تلقائيًا حتى لا يحجب ما تحته
+  if(!test&&S.ntf.sys&&document.hidden&&window.Notification&&Notification.permission==='granted'){try{new Notification('رَصد: '+titleOf(o),{body:q?o.n:o.place,tag:o.id});}catch(e){}}}
+
+// ================= مشاركة الحدث =================
+// الرابط يحمل معرّف الحدث وموضعه وعنوانه، فيفتح على الحدث نفسه، ويبقى مفيدًا لو انتهى الحدث
+function shareUrl(o){return location.href.split('#')[0]+'#'+new URLSearchParams({e:o.id,p:o.lat.toFixed(3)+','+o.lon.toFixed(3),t:titleOf(o).slice(0,120)}).toString();}
+async function share(o){const url=shareUrl(o),title=titleOf(o);
+  if(navigator.share){try{await navigator.share({title:'رَصد: '+title,text:title,url});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+  copyText(url,'تم نسخ رابط الحدث');}
+let pend=null;
+function readHash(){const h=new URLSearchParams(location.hash.slice(1)),e=h.get('e');if(!e)return;
+  const [la,lo]=(h.get('p')||'').split(',').map(Number);pend={id:e.slice(0,80),lat:la,lon:lo,t:(h.get('t')||'').slice(0,140)};
+  tryShare();setTimeout(()=>tryShare(true),15000);}
+function tryShare(force){if(!pend)return;const o=REG.get(pend.id),p=pend;
+  if(o){pend=null;openView('radar');flyTo(o.lat,o.lon,5);show(o);}
+  else if(force){pend=null;if(!isFinite(p.lat)||!isFinite(p.lon)||Math.abs(p.lat)>90||Math.abs(p.lon)>180)return;
+    openView('radar');flyTo(p.lat,p.lon,5);
+    $('infoBody').innerHTML=`<b>📤 ${esc(p.t||'حدث تمت مشاركته')}</b><p class="note">لم يعد هذا الحدث ضمن البيانات النشطة، وهذا موضعه على الخريطة.</p><div class="tools"><button data-cp="${esc(coord(p.lat,p.lon))}">📍 نسخ الإحداثيات</button></div>`;$('info').classList.add('show');}}
 
 // ================= الأخبار =================
 // GDELT يحدّ عدد الطلبات: صف انتظار بفاصل 6 ثوانٍ بين كل طلبين
@@ -635,16 +827,48 @@ function gdelt(url){const p=gq.then(async()=>{const w=Math.max(0,gLast+6000-Date
 const gget=url=>gdelt(url).catch(()=>gdelt(url)).then(j=>{setNet('gdelt',1);return j;},e=>{setNet('gdelt',-1);throw e;});
 const GDOC='https://api.gdeltproject.org/api/v2/doc/doc?mode=artlist&sort=datedesc&format=json&query=';
 const uniq=(arts,n)=>{const seen=new Set();return (arts||[]).filter(x=>/^https?:\/\//.test(x.url)&&x.title&&!seen.has(tidy(x.title))&&seen.add(tidy(x.title))).slice(0,n);};
-const newsRow=(x,title)=>`<a href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(title||tidy(x.title))}</b><small>${esc(x.domain||'')} · ${esc(fmtT(gd(x.seendate)))}</small></a>`;
-const NEWS={};let newsTok=0;
+const newsRow=(x,title)=>`<a href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(title||tidy(x.title))}</b><small>${esc(x.domain||'')}${x.t?' · '+esc(fmtT(x.t)):''}</small></a>`;
+
+// ================= مصادر الأخبار =================
+// الترتيب: GDELT أولًا، وعند تعذّره أو خلوّه تُجلب «أخبار جوجل»، وتُحفظ آخر نتيجة في المتصفح
+// حتى يبقى للزائر ما يقرؤه لو تعذّرت المصادر كلها
+const NC_KEY='rasd_news';
+const ncAll=()=>{try{return JSON.parse(localStorage.getItem(NC_KEY)||'{}')||{};}catch(e){return {};}};
+const ncGet=k=>{const o=ncAll()[k];return o&&Array.isArray(o.list)&&o.list.length?o:null;};
+function ncSet(k,list,n=15){try{const o=ncAll();o[k]={t:Date.now(),list:list.slice(0,n)};
+  const ks=Object.keys(o).sort((a,b)=>o[a].t-o[b].t);while(ks.length>30)delete o[ks.shift()];
+  localStorage.setItem(NC_KEY,JSON.stringify(o));}catch(e){}}
+async function gnews(q,lang){
+  const rss='https://news.google.com/rss/search?q='+encodeURIComponent(q)+(lang==='en'?'&hl=en&gl=US&ceid=US:en':'&hl=ar&gl=SA&ceid=SA:ar');
+  const cut=t=>{t=tidy(t);const i=t.lastIndexOf(' - ');return i>0?[t.slice(0,i),t.slice(i+3)]:[t,''];};
+  try{const j=await fx('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(rss),{tries:1,ms:12000});
+    if(j.status!=='ok'||!Array.isArray(j.items)||!j.items.length)throw new Error('rss2json');
+    return j.items.map(it=>{const [title,src]=cut(it.title);return {url:String(it.link||''),title,domain:src||String(it.author||''),t:Date.parse(String(it.pubDate||'').replace(' ','T')+'Z')||0};});}
+  catch(e){const xml=await fx('https://api.allorigins.win/raw?url='+encodeURIComponent(rss),{tries:1,ms:15000,text:true});
+    const items=[...new DOMParser().parseFromString(xml,'text/xml').querySelectorAll('item')];if(!items.length)throw new Error('rss');
+    return items.map(it=>{const g=n=>{const el=it.querySelector(n);return el?el.textContent:'';},[title,src]=cut(g('title'));return {url:g('link'),title,domain:g('source')||src,t:Date.parse(g('pubDate'))||0};});}}
+async function getNews(key,gdeltUrl,q,lang,n=15){
+  try{const j=await gget(gdeltUrl),l=uniq((j.articles||[]).map(a=>({url:a.url,title:a.title,domain:String(a.domain||''),t:gd(a.seendate)})),n);if(l.length){ncSet(key,l,n);return l;}}catch(e){}
+  const l=uniq(await gnews(q,lang),n).sort((a,b)=>b.t-a.t);if(!l.length)throw new Error('empty');
+  ncSet(key,l,n);return l;}
+// يعرض المحفوظ فورًا ثم يحدّثه؛ here() ترجع العنصر ما دام المستخدم في الصفحة نفسها
+function liveNews({key,gdeltUrl,q,lang,here,row,empty,retry,then}){
+  const old=ncGet(key);
+  const draw=(list,note)=>{const el=here();if(el)el.innerHTML=(note?`<p class="note">${note}</p>`:'')+list.map(x=>row(x)).join('');};
+  if(old)draw(old.list,'آخر ما وصل ('+esc(fmtT(old.t))+') · جارٍ التحديث…');
+  if(old&&Date.now()-old.t<4*60e3){draw(old.list);if(then)then(old.list);return;}       // حديث كفاية: لا طلب جديد
+  getNews(key,gdeltUrl,q,lang).then(l=>{draw(l);if(then)then(l);})
+    .catch(()=>{const el=here();if(!el)return;
+      if(old){draw(old.list,'تعذّر التحديث الآن. هذه آخر أخبار وصلت ('+esc(fmtT(old.t))+').');if(then)then(old.list);}
+      else el.innerHTML=`<p class="note">${empty}</p>${retry||''}`;});}
+let newsTok=0;
 function openNews(c){if(!c)return;const q=cleanQ(c.q);
-  detail('news','',`<h2>📰 ${esc(c.n)}</h2><div class="two">${followBtn(c)}${wallBtnH}</div><button class="nbtn alt" ${zl(c,8)}>🛰️ قرّب على المكان</button>${tools(c)}<h3>آخر الأخبار</h3><div class="news" id="newsList"><div class="spin">جارٍ جلب الأخبار…</div></div><h3>تابعي من مصادر أخرى</h3><div class="src"><a href="https://news.google.com/search?q=${encodeURIComponent(q)}&hl=ar&gl=SA&ceid=SA:ar" target="_blank" rel="noopener">أخبار جوجل</a><a href="https://reliefweb.int/country/${c.iso}" target="_blank" rel="noopener">تقارير الأمم المتحدة</a></div>`);
+  detail('news','',`<h2>📰 ${esc(c.n)}</h2><div class="two">${followBtn(c)}${wallBtnH}${guideBtn(c)}</div><button class="nbtn alt" ${zl(c,8)}>🛰️ تقريب على المكان</button>${tools(c)}<h3>آخر الأخبار</h3><div class="news" id="newsList"><div class="spin">جارٍ جلب الأخبار…</div></div><h3>مصادر أخرى للمتابعة</h3><div class="src"><a href="https://news.google.com/search?q=${encodeURIComponent(q)}&hl=ar&gl=SA&ceid=SA:ar" target="_blank" rel="noopener">أخبار جوجل</a><a href="https://reliefweb.int/country/${c.iso}" target="_blank" rel="noopener">تقارير الأمم المتحدة</a></div>`);
   flyTo(c.lat,c.lon,4);
-  const url=GDOC+encodeURIComponent(c.q+' sourcelang:arabic')+'&maxrecords=20&timespan=3d';
-  const hit=NEWS[c.id],fresh=hit&&Date.now()-hit.t<5*60e3,tok=++newsTok,here=()=>cur==='news'&&tok===newsTok?$('newsList'):null;
-  (fresh?Promise.resolve(hit.j):gget(url)).then(j=>{NEWS[c.id]={j,t:Date.now()};const el=here();if(!el)return;const list=uniq(j.articles,15);
-    el.innerHTML=list.length?list.map(x=>newsRow(x)).join(''):'<p class="note">ما فيه أخبار جديدة عن هذي الأزمة الحين.</p>';
-  }).catch(()=>{const el=here();if(el)el.innerHTML='<p class="note">تعذّر جلب الأخبار الحين، حاولي بعد شوي.</p>';});}
+  const tok=++newsTok;
+  liveNews({key:c.id,gdeltUrl:GDOC+encodeURIComponent(c.q+' sourcelang:arabic')+'&maxrecords=20&timespan=3d',q,lang:'ar',
+    here:()=>cur==='news'&&tok===newsTok?$('newsList'):null,row:x=>newsRow(x),
+    empty:'تعذّر جلب الأخبار الآن.',retry:`<button class="nbtn alt" data-news="${c.id}">↻ إعادة المحاولة</button>`});}
 
 // ================= الترجمة =================
 const TR=new Map();                                         // ذاكرة: النص الأصلي ← ترجمته
@@ -684,23 +908,23 @@ async function toAr(txt){txt=String(txt||'').replace(/\r/g,'').trim();if(!txt)re
 // ================= أخبار الحدث =================
 let evTok=0;
 function eventNews(qe,id){const tok=++evTok,el=()=>tok===evTok?$(id):null;     // الرمز يمنع نتيجة حدث سابق من الظهور في حدث آخر
-  if(!qe){const e=el();if(e)e.innerHTML='<p class="note">ما فيه أخبار مرتبطة.</p>';return;}
-  gget(GDOC+encodeURIComponent(qe)+'&maxrecords=12&timespan=3d').then(j=>{const list=uniq(j.articles,10);
-    const draw=tl=>{const e=el();if(e)e.innerHTML=list.length?list.map((x,k)=>newsRow(x,tl&&tl[k])).join(''):'<p class="note">ما لقينا أخبار عن هذا الحدث خلال آخر ٣ أيام.</p>';};
-    draw();if(list.length)trLines(list.map(x=>x.title)).then(draw).catch(()=>{});
-  }).catch(()=>{const e=el();if(e)e.innerHTML='<p class="note">تعذّر جلب الأخبار الحين.</p>';});}
+  if(!qe){const e=el();if(e)e.innerHTML='<p class="note">لا توجد أخبار مرتبطة بهذا الحدث.</p>';return;}
+  let tl=null;const row=x=>newsRow(x,tl&&tl.get(x.url));
+  liveNews({key:'ev:'+hash(qe),gdeltUrl:GDOC+encodeURIComponent(qe)+'&maxrecords=12&timespan=3d',q:qe,lang:'en',here:el,row,
+    empty:'لم نعثر على أخبار عن هذا الحدث الآن.',
+    then:list=>{trLines(list.map(x=>x.title)).then(ar=>{tl=new Map(list.map((x,k)=>[x.url,ar[k]]));const e=el();if(e)e.querySelectorAll('a').forEach((n,k)=>{if(list[k]&&n.getAttribute('href')===list[k].url)n.querySelector('b').textContent=ar[k];});}).catch(()=>{});}});}
 const evBlock='<h3>📰 أخبار عن نفس الحدث</h3><div class="news" id="evNews"><div class="spin">جارٍ البحث عن أخبار…</div></div>';
 
 // ================= الإنذارات =================
-function openAlert(a){if(!a)return;const head=`<div class="two">${followBtn(a)}${wallBtnH}</div><button class="nbtn alt" ${zl(a,7)}>🛰️ قرّب على المكان</button>${tools(a)}`;
+function openAlert(a){if(!a)return;const head=`<div class="two">${followBtn(a)}${wallBtnH}${guideBtn(a)}</div><button class="nbtn alt" ${zl(a,7)}>🛰️ تقريب على المكان</button>${tools(a)}`;
   if(a.war)detail('alertd','alerts',`<h2>⚔️ ${esc(a.type)}: ${esc(a.place)}</h2><p><span class="lvl" style="color:${ACOL[a.lv]};float:none">${ALV[a.lv]}</span> ${a.items.length} خبر عن غارات أو قصف أو اشتباكات خلال آخر 6 ساعات</p><p class="note">مبني على الأخبار المنشورة، وليس إنذارًا رسميًا.</p>${head}<h3>📰 أخبار عن نفس الحدث</h3><div class="news">${a.items.map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener"><b>${esc(x.ti)}</b><small>${esc(x.d)} · ${esc(fmtT(x.t))}</small></a>`).join('')}</div>`);
-  else{detail('alertd','alerts',`<h2>🚨 ${esc(a.type)}</h2><p><span class="lvl" style="color:${ACOL[a.lv]};float:none">${ALV[a.lv]}</span> ${esc(a.place)}</p><p class="note">المصدر: ${esc(a.src)}${a.t?' · '+esc(fmtT(a.t)):''}</p>${head}<h3>نص الإنذار كما وصل للناس</h3><div class="artx" id="arTx">${a.ar?esc(a.ar):'<span class="spin">جارٍ الترجمة للعربي…</span>'}</div><details class="orig"><summary>النص الأصلي</summary><div class="atxt">${esc(a.txt)}</div></details>${a.url?`<div class="src"><a href="${esc(a.url)}" target="_blank" rel="noopener">الصفحة الرسمية</a></div>`:''}${evBlock}`);
+  else{detail('alertd','alerts',`<h2>🚨 ${esc(a.type)}</h2><p><span class="lvl" style="color:${ACOL[a.lv]};float:none">${ALV[a.lv]}</span> ${esc(a.place)}</p><p class="note">المصدر: ${esc(a.src)}${a.t?' · '+esc(fmtT(a.t)):''}</p>${head}<h3>نص الإنذار كما وصل للناس</h3><div class="artx" id="arTx">${a.ar?esc(a.ar):'<span class="spin">جارٍ الترجمة إلى العربية…</span>'}</div><details class="orig"><summary>النص الأصلي</summary><div class="atxt">${esc(a.txt)}</div></details>${a.url?`<div class="src"><a href="${esc(a.url)}" target="_blank" rel="noopener">الصفحة الرسمية</a></div>`:''}${evBlock}`);
     eventNews(a.qe,'evNews');
     const box=()=>cur==='alertd'&&$('arTx')&&$('arTx').dataset.id===a.id?$('arTx'):null;$('arTx').dataset.id=a.id;
-    if(!a.ar)toAr(a.txt).then(ar=>{a.ar=ar;const el=box();if(el)el.textContent=ar;}).catch(()=>{const el=box();if(el)el.textContent='تعذّرت الترجمة الحين، والنص الأصلي تحت.';});}
+    if(!a.ar)toAr(a.txt).then(ar=>{a.ar=ar;const el=box();if(el)el.textContent=ar;}).catch(()=>{const el=box();if(el)el.textContent='تعذّرت الترجمة الآن، والنص الأصلي معروض أدناه.';});}
   flyTo(a.lat,a.lon,5);}
 function openQuake(q){if(!q)return;
-  detail('quake','',`<h2>🌍 زلزال بقوة ${esc(q.m.toFixed(1))}</h2><p>${esc(q.n)}</p><p class="note">${q.t?esc(fmtT(q.t))+' · ':''}المصدر: USGS</p><div class="two">${followBtn(q)}${wallBtnH}</div><button class="nbtn alt" ${zl(q,9)}>🛰️ قرّب على المكان</button>${tools(q)}${evBlock}`);
+  detail('quake','',`<h2>🌍 زلزال بقوة ${esc(q.m.toFixed(1))}</h2><p>${esc(q.n)}</p><p class="note">${q.t?esc(fmtT(q.t))+' · ':''}المصدر: USGS</p><div class="two">${followBtn(q)}${wallBtnH}${guideBtn(q)}</div><button class="nbtn alt" ${zl(q,9)}>🛰️ تقريب على المكان</button>${tools(q)}${evBlock}`);
   flyTo(q.lat,q.lon,5);eventNews(q.qe,'evNews');}
 
 const NWS_AR={'Tornado Warning':'إنذار إعصار قمعي','Flash Flood Warning':'إنذار سيول مفاجئة','Flood Warning':'إنذار فيضان','Severe Thunderstorm Warning':'إنذار عواصف رعدية شديدة','Winter Storm Warning':'إنذار عاصفة شتوية','Blizzard Warning':'إنذار عاصفة ثلجية','Hurricane Warning':'إنذار إعصار','Tropical Storm Warning':'إنذار عاصفة مدارية','Tsunami Warning':'إنذار تسونامي','Red Flag Warning':'إنذار خطر حرائق','Excessive Heat Warning':'إنذار حر شديد','Extreme Heat Warning':'إنذار حر شديد','High Wind Warning':'إنذار رياح قوية','Ice Storm Warning':'إنذار عاصفة جليدية','Extreme Cold Warning':'إنذار برد شديد','Dust Storm Warning':'إنذار عاصفة غبارية'};
@@ -710,7 +934,8 @@ const GD_Q={EQ:'earthquake',TC:'(cyclone OR hurricane OR typhoon OR storm)',FL:'
 // كل مصدر يستبدل خانته فقط، فلا يتراكم مع التحديث ولا يمسح غيره. فشل الطلب يُبقي آخر قائمة وصلت
 function setAlerts(src,list){const seen=new Set();
   S.al[src]=list.filter(a=>isFinite(a.lat)&&isFinite(a.lon)&&!seen.has(a.id)&&seen.add(a.id)).map(a=>{const old=REG.get(a.id);if(old&&old.ar&&old.txt===a.txt)a.ar=old.ar;return reg(a);});
-  S.aLive=true;S.alerts=[...S.al.gdacs,...S.al.nws,...S.al.war];stats();drawAlerts();changed('alerts');}
+  S.aLive=true;S.alerts=[...S.al.gdacs,...S.al.nws,...S.al.war];stats();drawAlerts();changed('alerts');changed('near');
+  if(src!=='war')scanNew(src,S.al[src]);tryShare();}
 function loadGdacs(){return fx('https://www.gdacs.org/gdacsapi/api/events/geteventlist/MAP').then(j=>{setNet('gdacs',1);
   setAlerts('gdacs',(j.features||[]).filter(f=>f.geometry&&f.geometry.type==='Point').map(f=>{const p=f.properties||{},lv={Red:3,Orange:2}[p.alertlevel]||1,pl=String(p.country||'').split(',')[0].trim();
     return {id:'a:g'+String(p.eventtype||'')+String(p.eventid||hash(String(p.name||'')+p.fromdate)),qe:pl?`"${pl}" ${GD_Q[p.eventtype]||''}`:'',en:GD_EN[p.eventtype]||'',src:'GDACS',lv,type:GD_AR[p.eventtype]||String(p.eventtype||'كارثة'),place:String(p.country||p.name||''),lat:+f.geometry.coordinates[1],lon:+f.geometry.coordinates[0],t:Date.parse(p.fromdate)||null,
@@ -723,21 +948,29 @@ function loadNws(){return fx('https://api.weather.gov/alerts/active?status=actua
     return {id:'a:n'+hash(String(p.id||f.id||p.sent+p.areaDesc)),qe:`"${base}" "${ar1}"`,en:base,src:'الأرصاد الأمريكية NWS',lv:p.severity==='Extreme'?3:2,type:NWS_AR[p.event]||String(p.event),place:String(p.areaDesc||'').slice(0,90),lat,lon,t:Date.parse(p.sent)||null,txt:[p.headline,p.description,p.instruction].filter(Boolean).join('\n\n'),url:''};}));
  }).catch(()=>setNet('nws',-1));}
 const HIGH=['قتلى','مقتل','قتيل','مجزرة','عاجل','انفجار','صواريخ','إصابات'];
-function loadWar(){
+function buildFeed(arts){const feed=[];
+  uniq(arts,200).forEach(a=>{const ti=tidy(a.title),ci=CONFLICTS.findIndex(c=>c.kw.some(k=>ti.includes(k)));
+    if(ci>=0)feed.push({id:'n:'+hash(a.url),ti,u:a.url,d:String(a.domain||''),c:ci,hi:HIGH.some(w=>ti.includes(w)),t:a.t||gd(a.seendate)});});
+  return feed.sort((a,b)=>b.t-a.t);}
+function setFeed(feed){S.feed=feed;const out=[],since=Date.now()-6*36e5;
+  CONFLICTS.forEach((c,ci)=>{const items=feed.filter(x=>x.c===ci&&x.t>since).slice(0,12);if(!items.length)return;
+    out.push({id:'a:war-'+c.iso,war:true,src:'رصد الأخبار',lv:items.length>=6?3:items.length>=2?2:1,type:'تنبيه حرب',place:c.n,lat:c.lat+1.2,lon:c.lon+1.2,t:Math.max(...items.map(x=>x.t))||null,txt:'',items});});
+  setAlerts('war',out);changed('feed');}
+async function loadWar(){
   const q='("صفارات الإنذار" OR غارة OR غارات OR قصف OR صاروخ OR صواريخ OR مسيرة OR اشتباكات OR انفجار) sourcelang:arabic';
-  return gget(GDOC+encodeURIComponent(q)+'&maxrecords=150&timespan=6h').then(j=>{const feed=[];
-    uniq(j.articles,150).forEach(a=>{const ti=tidy(a.title),ci=CONFLICTS.findIndex(c=>c.kw.some(k=>ti.includes(k)));
-      if(ci>=0)feed.push({id:'n:'+hash(a.url),ti,u:a.url,d:String(a.domain||''),c:ci,hi:HIGH.some(w=>ti.includes(w)),t:gd(a.seendate)});});
-    S.feed=feed.sort((a,b)=>b.t-a.t);
-    const out=[];CONFLICTS.forEach((c,ci)=>{const items=feed.filter(x=>x.c===ci).slice(0,12);if(!items.length)return;
-      out.push({id:'a:war-'+c.iso,war:true,src:'رصد الأخبار (GDELT)',lv:items.length>=6?3:items.length>=2?2:1,type:'تنبيه حرب',place:c.n,lat:c.lat+1.2,lon:c.lon+1.2,t:Math.max(...items.map(x=>x.t))||null,txt:'',items});});
-    setAlerts('war',out);changed('feed');
-  }).catch(()=>{if(!S.feed){S.feed=[];changed('feed');}});}
+  let feed=[];
+  try{feed=buildFeed((await gget(GDOC+encodeURIComponent(q)+'&maxrecords=150&timespan=6h')).articles||[]);}catch(e){}
+  if(!feed.length){          // البديل: أخبار جوجل، طلبان يغطيان مناطق النزاع
+    const parts=await Promise.allSettled(['غارة OR قصف OR اشتباكات OR صواريخ OR انفجار',CONFLICTS.slice(0,6).map(c=>cleanQ(c.q).split(' ')[0]).join(' OR ')].map(x=>gnews(x,'ar')));
+    feed=buildFeed(parts.flatMap(p=>p.status==='fulfilled'?p.value:[]));}
+  if(feed.length){ncSet('feed',feed,80);setFeed(feed);}
+  else if(!S.feed){S.feed=[];changed('feed');}}        // تعذّر الكل: يبقى ما كان معروضًا
+{const c0=ncGet('feed');if(c0&&Date.now()-c0.t<24*36e5)S.feed=c0.list.filter(x=>x&&typeof x.ti==='string'&&CONFLICTS[x.c]);}   // آخر موجز محفوظ يظهر فور الفتح
 
 // ================= الزلازل والأسعار والمحطة =================
 function loadQuakes(){return fx('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson').then(j=>{setNet('usgs',1);
   const q=(j.features||[]).filter(f=>f.geometry&&f.properties).map(f=>({id:'q:'+String(f.id||hash(String(f.properties.time)+f.properties.place)),qe:'earthquake "'+String(f.properties.place||'').split(',').pop().replace(/^.* of /,'').trim()+'"',lon:+f.geometry.coordinates[0],lat:+f.geometry.coordinates[1],m:+f.properties.mag||0,n:String(f.properties.place||''),t:+f.properties.time})).filter(q=>isFinite(q.lat)&&isFinite(q.lon));
-  if(q.length){S.quakes=q.map(reg);S.live=true;stats();setQuakes();changed('intel');}}).catch(()=>setNet('usgs',-1));}
+  if(q.length){S.quakes=q.map(reg);S.live=true;stats();setQuakes();changed('intel');changed('near');scanNew('q',S.quakes);tryShare();}}).catch(()=>setNet('usgs',-1));}
 function loadMk(){return fx('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd,sar&include_24hr_change=true',{tries:1}).then(j=>{if(j.bitcoin){S.mk=j;const b=$('mkBox');if(b)b.innerHTML=mkCells();}}).catch(()=>{});}   // الأسعار تتحدث في مكانها دون إعادة رسم اللوحة
 function issFetch(){if(document.hidden||!map)return;fx('https://api.wheretheiss.at/v1/satellites/25544',{tries:1,ms:4500}).then(j=>{if(!isFinite(j.latitude))return;
   S.iss=reg({id:'i:iss',lat:+j.latitude,lon:+j.longitude,alt:+j.altitude,vel:+j.velocity});S.issTrail.push([S.iss.lon,S.iss.lat]);if(S.issTrail.length>150)S.issTrail.shift();
@@ -750,8 +983,9 @@ function stats(){$('stats').innerHTML=`<div class="stat"><b>${CONFLICTS.length}<
 stats();syncFavs();$('wallN').textContent=S.wall.length;
 every(loadWar,5*60e3);every(loadGdacs,10*60e3);every(loadNws,5*60e3);every(loadQuakes,5*60e3);every(loadMk,2*60e3);
 setInterval(issFetch,5000);
-if(map)map.on('load',()=>{buildMarkers();issFetch();spin();spStep(100,'جاهز');});
+if(map)map.on('load',()=>{buildMarkers();drawMe();issFetch();spin();spStep(100,'جاهز');});
 else spStep(100);
+readHash();window.addEventListener('hashchange',readHash);
 })();
 </script>
 </body>
